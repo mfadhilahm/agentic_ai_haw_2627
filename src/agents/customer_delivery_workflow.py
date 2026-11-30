@@ -144,6 +144,13 @@ HANSEPACK_R02_REQUIRED_RULES: dict[str, str] = {
     "calculation_note": "Net amounts; shipping shown separately.",
 }
 
+HANSEPACK_S8_CR02_REQUIRED_RULES: dict[str, str] = {
+    **HANSEPACK_S7_REQUIRED_RULES,
+    "rule_version": "HP-V2",
+    "free_shipping_threshold_cents": "40000",
+    "shipping_fee_cents": "1500",
+}
+
 FORBIDDEN_PRODUCT_LLM_IMPORTS: tuple[str, ...] = (
     "openai",
     "ollama",
@@ -379,6 +386,10 @@ def build_task_from_project_config(
         cfg.get("s7_customer_task"), dict
     ):
         s7_cfg = cfg["s7_customer_task"]
+    elif upper_task_id.startswith("HP-S8") and isinstance(
+        cfg.get("s8_cr02_task"), dict
+    ):
+        s7_cfg = cfg["s8_cr02_task"]
     elif upper_task_id.startswith("R-02") and isinstance(
         cfg.get("r02_reference_task"), dict
     ):
@@ -451,6 +462,64 @@ def extract_verified_baseline_from_product_html(html_text: str) -> dict[str, str
         if required_str not in html_text:
             return {}
     return dict(SESSION_04_REQUIRED_CONTENT)
+
+
+def extract_verified_baseline_from_python_module(
+    py_code: str,
+    contract: dict[str, Any] | None = None,
+) -> dict[str, str]:
+    """Session 8 F-NEW intervention #1: Inspect an existing Python product module via AST
+    and extract verified baseline rule constants matching rule_constant_map.
+
+    Returns {} if the module is empty, contains TODO_FACTORY_GENERATION, has a SyntaxError,
+    or lacks required contract classes/functions. Never fabricates defaults for placeholders.
+    """
+    if not isinstance(py_code, str) or not py_code.strip():
+        return {}
+    if "TODO_FACTORY_GENERATION" in py_code:
+        return {}
+    try:
+        tree = ast.parse(py_code)
+    except SyntaxError:
+        return {}
+
+    effective_contract = (
+        contract if isinstance(contract, dict) else DEFAULT_PYTHON_MODULE_CONTRACT
+    )
+    req_classes = [str(c) for c in (effective_contract.get("required_classes") or [])]
+    req_funcs = [str(f) for f in (effective_contract.get("required_functions") or [])]
+    defined_classes = {
+        node.name for node in tree.body if isinstance(node, ast.ClassDef)
+    }
+    defined_funcs = {
+        node.name for node in tree.body if isinstance(node, ast.FunctionDef)
+    }
+    if any(c not in defined_classes for c in req_classes):
+        return {}
+    if any(f not in defined_funcs for f in req_funcs):
+        return {}
+
+    assigned_consts: dict[str, Any] = {}
+    for node in tree.body:
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+        ):
+            try:
+                assigned_consts[node.targets[0].id] = ast.literal_eval(node.value)
+            except Exception:
+                pass
+
+    rule_const_map = {
+        str(k): str(v)
+        for k, v in (effective_contract.get("rule_constant_map") or {}).items()
+    }
+    baseline: dict[str, str] = {}
+    for rule_key, const_name in rule_const_map.items():
+        if const_name in assigned_consts and assigned_consts[const_name] is not None:
+            baseline[rule_key] = str(assigned_consts[const_name])
+    return baseline
 
 
 def validate_rendered_html_pre_gate(
@@ -775,6 +844,22 @@ def validate_python_module_pre_gate(
         elif str(expected_val) not in py_code:
             findings.append(
                 f"Missing required business rule literal for '{key}': {expected_val!r}"
+            )
+
+    # Session 8 F-NEW intervention #2: Deterministic export contract check in AST before external pytest
+    if required_content.get("calculation_note"):
+        string_literals = {
+            node.value
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        }
+        if "calculation_note" not in string_literals:
+            findings.append(
+                "Deterministic export pre-gate failed: 'calculation_note' JSON key not referenced in module AST."
+            )
+        if "export_quotation_json" not in defined_funcs:
+            findings.append(
+                "Deterministic export pre-gate failed: missing 'export_quotation_json' function for R-02."
             )
 
     return findings
@@ -1696,19 +1781,25 @@ def run_customer_delivery_workflow(
             except Exception:
                 pass
 
-        # F-NEW #1: Check if HTML target_product_file already contains verified R-BASE content
+        # F-NEW #1 (HTML S5 + Python S8): Extract verified baseline from full untruncated target product file
+        full_target_source = state.get("initial_file_snapshot") or loaded_files.get(
+            t.target_product_file, ""
+        )
         verified_baseline = (
-            {}
-            if t.target_product_file.endswith(".py")
-            else extract_verified_baseline_from_product_html(
-                loaded_files.get(t.target_product_file, "")
+            extract_verified_baseline_from_python_module(
+                full_target_source,
+                contract=python_module_contract,
             )
+            if t.target_product_file.endswith(".py")
+            else extract_verified_baseline_from_product_html(full_target_source)
         )
         delta_keys: list[str] = []
         baseline_content: dict[str, str] = {}
         if verified_baseline:
             candidate_deltas = [
-                k for k in req_map.keys() if k not in verified_baseline
+                k
+                for k, v in req_map.items()
+                if k not in verified_baseline or str(verified_baseline[k]) != str(v)
             ]
             if candidate_deltas:
                 delta_keys = candidate_deltas
@@ -1980,8 +2071,32 @@ def run_customer_delivery_workflow(
             try:
                 parsed_fields = _extract_json_dict(text)
                 if is_python_quotation:
+                    if use_delta_mode and "python_code" not in parsed_fields:
+                        flat_llm_fields: dict[str, Any] = {}
+                        for nested_key in ("required_content", "content"):
+                            if isinstance(parsed_fields.get(nested_key), dict):
+                                flat_llm_fields.update(parsed_fields[nested_key])
+                        flat_llm_fields.update(parsed_fields)
+                        missing_deltas = [
+                            dk
+                            for dk in handover.delta_keys
+                            if flat_llm_fields.get(dk) is None
+                            or not str(flat_llm_fields.get(dk)).strip()
+                        ]
+                        if missing_deltas:
+                            raise ValueError(
+                                "LLM Python implementation output is missing required delta keys "
+                                "(no fallback allowed): " + ", ".join(missing_deltas)
+                            )
+                        effective_py_fields = {
+                            **handover.baseline_content,
+                            **flat_llm_fields,
+                        }
+                    else:
+                        effective_py_fields = parsed_fields
+
                     rendered_content = render_python_module_from_contract(
-                        parsed_fields,
+                        effective_py_fields,
                         required_content=handover.required_content,
                         contract=python_module_contract,
                     )

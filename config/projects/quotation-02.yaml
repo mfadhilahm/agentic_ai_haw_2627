@@ -144,7 +144,7 @@ s7_fault_task:
     discount_tier_50_min_qty: "51"
     discount_tier_100_min_qty: "100"
 
-# Isolated Session 7 Reference Experiment Baseline Task (R-02 on isolated copy of Q-BASE; C1, C3, L7.4)
+# Isolated Session 7/8 Reference Experiment Baseline Task (R-02 on isolated copy of Q-BASE; C1, C3, L7.4, L8.3)
 r02_reference_task:
   task_id: "R-02"
   description: "Ergänze im exportierten Angebots-JSON das Feld calculation_note mit dem festen Text 'Net amounts; shipping shown separately.'. Anzeige, Geldwerte und Fehlerbehandlung bleiben unverändert. Ergänze einen Test für das Feld; alle bisherigen Fachtests müssen weiter bestehen."
@@ -159,3 +159,24 @@ r02_reference_task:
     - "calculation_note"
   additional_required_content:
     calculation_note: "Net amounts; shipping shown separately."
+
+# Session 8 Customer Change Request CR-02 (HP-V2 Shipping Rule: 1500 ct below 40000 ct, 0 ct from 40000 ct; A1..A3, HP-AC08, HP-AC09)
+s8_cr02_task:
+  task_id: "HP-S8-CR02"
+  description: "Implement CR-02 (HP-V2 shipping rule): charge 1500 cents shipping when goods_net_cents < 40000 after discount, 0 cents when goods_net_cents >= 40000. Keep catalogue prices, discount tiers, ROUND_HALF_UP rounding, and E01-E10 validation unchanged. Verify Q01-Q14 (especially Q06, Q10, Q11) and E01-E10 in tests/test_quotation_s8.py."
+  product_input_files:
+    - "docs/issue-03-session-08-cr02.md"
+    - "data/HansePack_Katalog.json"
+    - "data/HansePack_Referenzfaelle.json"
+    - "quotation/calculator.py"
+  product_test_target: "tests/test_quotation_s8.py"
+  delta_keys:
+    - "rule_version"
+    - "free_shipping_threshold_cents"
+    - "shipping_fee_cents"
+  additional_required_content:
+    rule_version: "HP-V2"
+    free_shipping_threshold_cents: "40000"
+    shipping_fee_cents: "1500"
+    discount_tier_50_min_qty: "50"
+    discount_tier_100_min_qty: "100"
