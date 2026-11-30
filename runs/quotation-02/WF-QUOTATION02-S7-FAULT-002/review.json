@@ -1,0 +1,29 @@
+{
+  "task_id": "HP-S7-FAULT-001",
+  "project_id": "quotation-02",
+  "workflow_id": "WF-QUOTATION02-S7-FAULT-002",
+  "decision": "changes_requested",
+  "reviewer": "felix",
+  "decided_at_utc": "2026-11-30T09:38:59.252156+00:00",
+  "tested_source_commit": "uncommitted_worktree",
+  "product_input_commit": "5c71731773f218a9cb1ad7d38368117bd2cd49ed",
+  "product_worktree_state": "uncommitted_worktree (rejected_not_committed)",
+  "subsequent_product_commit": null,
+  "reviewed_artifact_hashes": {
+    "quotation/calculator.py": "82024d0f0f3f959620c4f8f2fff76ceca20b892ced0daea4453159bb52491a2b"
+  },
+  "report_path": "runs/quotation-02/WF-QUOTATION02-S7-FAULT-002/workflow-report.json",
+  "report_sha256": "768e51f6438fdeaa809637bba8a74725bb517fb3853a56b7a51894ed3cbfff4e",
+  "test_evidence_paths": [
+    "runs/quotation-02/WF-QUOTATION02-S7-FAULT-002/trace.jsonl",
+    "runs/quotation-02/WF-QUOTATION02-S7-FAULT-002/manifest.json"
+  ],
+  "accepted_criteria": [],
+  "open_criteria": [
+    "HP-AC01",
+    "HP-AC02 (Q01, Q03)",
+    "HP-AC04 (E01)"
+  ],
+  "rationale": "Controlled 5% discount boundary fault (discount_tier_50_min_qty=51, > 50 instead of >= 50) executed on clean Q-BASE (5c71731) with F-BASE (4d17878) failed Q03 (13700 != 13075 cents, pytest_exit_code=1). Blocked at quality gate (escalate_to_human) and routed to live correction run WF-QUOTATION02-S7-RECOVERY-001.",
+  "identity_assurance": "self_declared_course_review"
+}

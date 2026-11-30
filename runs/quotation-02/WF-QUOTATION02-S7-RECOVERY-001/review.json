@@ -1,0 +1,31 @@
+{
+  "task_id": "HP-S7-001",
+  "project_id": "quotation-02",
+  "workflow_id": "WF-QUOTATION02-S7-RECOVERY-001",
+  "decision": "approved",
+  "reviewer": "saad",
+  "decided_at_utc": "2026-11-30T09:40:07.105562+00:00",
+  "tested_source_commit": "uncommitted_worktree",
+  "product_input_commit": "5c71731773f218a9cb1ad7d38368117bd2cd49ed",
+  "product_worktree_state": "uncommitted_worktree",
+  "subsequent_product_commit": null,
+  "reviewed_artifact_hashes": {
+    "quotation/calculator.py": "6000415817249f8b286e7fa22fa377db7b3317fe13711b8466376da998d58ce0"
+  },
+  "report_path": "runs/quotation-02/WF-QUOTATION02-S7-RECOVERY-001/workflow-report.json",
+  "report_sha256": "d012e9ce76e270f86a7d5c5cf638d18a83152c7df352a7037a9397c47e76f4a0",
+  "test_evidence_paths": [
+    "runs/quotation-02/WF-QUOTATION02-S7-RECOVERY-001/trace.jsonl",
+    "runs/quotation-02/WF-QUOTATION02-S7-RECOVERY-001/manifest.json"
+  ],
+  "accepted_criteria": [
+    "HP-AC01",
+    "HP-AC02 (Q01, Q03)",
+    "HP-AC04 (E01)"
+  ],
+  "open_criteria": [
+    "Final customer acceptance by instructor in live review (pending_customer_acceptance)"
+  ],
+  "rationale": "Post-fault live correction & QA recovery run executed directly on the faulty worktree from WF-QUOTATION02-S7-FAULT-002. Restored 5% discount boundary from > 50 (51) back to >= 50 (50), re-verified Q03 (13075 cents) and all Q01-Q14/E01-E10/UI/export checks (pytest_exit_code=0), confirmed identical Python source with Q-BASE (5c71731, SHA-256=60004158), and approved.",
+  "identity_assurance": "self_declared_course_review"
+}

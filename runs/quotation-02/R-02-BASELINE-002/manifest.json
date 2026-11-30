@@ -1,0 +1,54 @@
+{
+  "company": "HAW Agentic Software Factory",
+  "session": 6,
+  "project_id": "quotation-02",
+  "customer_task_id": "R-02",
+  "team_size": 6,
+  "factory_commit": "4d17878e406af7c4979f86f7387b081a2d449409",
+  "factory_commit_clean": true,
+  "factory_dirty_files": [],
+  "workflow_code_sha256": "b112a07e0e3b481446e44ce9103319ccec1e1fb79018f0d0211bbbe75b21f1ff",
+  "product_input_commit": "5c71731773f218a9cb1ad7d38368117bd2cd49ed",
+  "product_worktree_state": "uncommitted_worktree",
+  "product_output_commit": "uncommitted_worktree",
+  "subsequent_product_commit": null,
+  "workflow_ids": [
+    "R-02-BASELINE-002"
+  ],
+  "run_ids": [
+    "4769f2b3-0d55-43a7-b291-ca9e13f12378",
+    "fe80c72d-79ab-4650-8d8c-ad2f64570e74",
+    "e238457b-6240-4295-ab25-acf3a0caf5c4"
+  ],
+  "llm_provider": "ollama",
+  "llm_model": "qwen3:4b",
+  "model_tag_or_digest": "qwen3:4b@359d7dd4bcda",
+  "test_commands": [
+    "python -m pytest -q",
+    "python -m pytest tests/verify_r02_baseline.py -q (in C:\\Users\\yawpo\\AppData\\Local\\Temp\\s7_r02_q5ghh5xd\\r02-isolated-checkout)"
+  ],
+  "product_test_passed": true,
+  "iterations_used": 1,
+  "max_correction_loops": 2,
+  "mock_runs_are_separate": false,
+  "review_file": "runs/quotation-02/R-02-BASELINE-002/review.json",
+  "artifact_hashes": {
+    "quotation/calculator.py": "c549d980717c2a6b2e1f5c121c31acdd2b60fcc5deb5c702486397f2ac4bf2cd"
+  },
+  "issue_and_pr_references": [
+    "https://github.com/minhnyn/client-02-quotation/issues/1",
+    "https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/4",
+    "https://github.com/minhnyn/client-02-quotation/issues/2",
+    "https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/5",
+    "https://github.com/minhnyn/client-02-quotation/blob/5c71731773f218a9cb1ad7d38368117bd2cd49ed/docs/issue-02-session-07.md",
+    "https://github.com/minhnyn/client-02-quotation/blob/5c71731773f218a9cb1ad7d38368117bd2cd49ed/docs/issue-01-session-06.md"
+  ],
+  "cost_records": "costs/usage.csv",
+  "total_estimated_agent_credits": 3.228,
+  "llm_settings": {
+    "temperature": 0.0,
+    "reasoning": false,
+    "json_mode": true,
+    "min_output_tokens": 1024
+  }
+}

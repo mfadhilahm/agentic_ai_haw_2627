@@ -12,10 +12,10 @@ agent:
 
 ci:
   run_credits: 1.0
-  runs: 15
+  runs: 21
 
 session: 7
-date: 2026-11-23
+date: 2026-11-30
 
 # -----------------------------------------------------------------------------
 # Session 3–5 Customer Project 01 (Nordwerk Industrie-Service) Budget Plan (C2, C3)
@@ -105,7 +105,13 @@ human_effort:
       mirko: 0.60    # 36 min (0.50h customer_delivery + 0.10h rework) = 60.0 credits
       muhammad: 0.65 # 39 min (0.50h factory_development + 0.15h rework) = 65.0 credits
     session_07_total_hours: 3.25           # 325.0 credits (2.50h = 250.0 customer delivery/review/rework + 0.75h = 75.0 Factory dev)
-  total_hours: 70.25
+  session_07_remediation_2026_11_30:
+    unit_definition: "All values are explicit individual person-hours (Personenstunden, 100.0 credits/h), assigned exclusively per person and activity without overlap."
+    factory_development_hours: 0.25        # 25.0 credits (muhammad: 0.25h [15m] - CI fix, patch truncation/LF fix, tag publishing)
+    rework_hours: 0.40                     # 40.0 credits (mirko: 0.25h [15m] UI/README/requirements.txt; felix: 0.15h [9m] verify_r02_baseline.py RED->GREEN)
+    human_review_hours: 0.30               # 30.0 credits (saad: 0.15h [9m] RECOVERY-001 approval; yaw: 0.15h [9m] 7-CI-run & R-02-BASELINE-002 audit)
+    session_07_remediation_total_hours: 0.95 # 95.0 credits (0.70h = 70.0 customer rework/review + 0.25h = 25.0 Factory dev)
+  total_hours: 71.20
 
 agent_runs:
   session_01:
@@ -505,27 +511,37 @@ credits_calculation:
     human_factory_switch_development_credits: 75.0         # Accounted separately against 150.0 S6-S8 Factory switch budget
     session_06_known_grand_total_credits: 265.3969         # Partial known total excluding untraced diagnostic probes
   session_07_breakdown:
-    factory_commit_f_base: "0d84224c1b8bfc46380f25a4a401fa9a48318fb2"
+    factory_commit_f_base: "4d17878e406af7c4979f86f7387b081a2d449409"
+    factory_commit_f_base_initial_nov23: "0d84224c1b8bfc46380f25a4a401fa9a48318fb2"
     product_input_commit: "0f880ead8de98dde615f5a166abbe6dbd793e765"
-    product_release_candidate_q_base: "d86b3c3853568297a16a7fb4c9f82cc3535e3d07"
+    product_release_candidate_q_base: "5c71731773f218a9cb1ad7d38368117bd2cd49ed"
+    product_release_candidate_q_base_initial_nov23: "d86b3c3853568297a16a7fb4c9f82cc3535e3d07"
     github_issue_urls:
       - "https://github.com/minhnyn/client-02-quotation/issues/2"
       - "https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/5"
     nordwerk_frozen_commit: "84d5baf9fcfebd9b1c4772e63fcd6b92d70fc53f (R-S5-FINAL / v1.0.0-s5-rc on main, including English site/en.html)"
-    agent_credits_release_candidate_run: 4.0198
-    agent_credits_controlled_fault_run: 3.4843
-    agent_credits_r02_baseline_run: 3.3679
-    session_07_total_agent_credits: 10.8720
+    agent_credits_release_candidate_run_s7_001: 4.0198
+    agent_credits_controlled_fault_run_001: 3.4843
+    agent_credits_r02_baseline_run_001: 3.3679
+    agent_credits_aborted_fault_002_pre_lf_fix: 3.3766
+    agent_credits_controlled_fault_run_002: 3.2996
+    agent_credits_post_fault_recovery_run_001: 3.2458
+    agent_credits_r02_baseline_run_002: 3.2280
+    session_07_nov23_agent_credits: 10.8720
+    session_07_remediation_agent_credits: 13.1500
+    session_07_total_agent_credits: 24.0220
     human_customer_delivery_credits: 150.0
-    human_review_credits: 75.0
-    human_rework_credits: 25.0
-    session_07_ci_credits: 2.0
-    session_07_customer_delivery_subtotal_credits: 262.8720 # 250.0 human + 10.8720 agent + 2.0 CI
-    s6_s7_cumulative_known_customer_delivery_credits: 453.2689 # 190.3969 (S6 known) + 262.8720 (S7) vs 631.0 S6+S7 delivery budget (177.7311 credits under budget; S6 untraced diagnostic probes marked unknown)
-    human_factory_development_credits: 75.0                # Cumulative S6+S7 Factory switch/adaptation = 150.0 / 150.0 credits
-    session_07_grand_total_credits: 337.8720
-    s6_s7_cumulative_human_customer_credits: 425.0         # 175.0 (S6) + 250.0 (S7) vs 600.0 S6+S7 planned human budget (175.0 credits under plan)
-    s6_s7_cumulative_ci_credits: 5.0                       # 3.0 (S6) + 2.0 (S7) vs 6.0 S6+S7 planned CI budget (1.0 credit under plan)
+    human_review_credits: 105.0                            # 75.0 (Nov 23) + 30.0 (Nov 30 remediation)
+    human_rework_credits: 65.0                             # 25.0 (Nov 23) + 40.0 (Nov 30 remediation)
+    session_07_nov23_ci_credits: 7.0                       # All 7 GitHub Actions CI runs on 2026-11-23 (5 failed + 2 passed)
+    session_07_remediation_ci_credits: 1.0                 # 1 green verification CI run on 2026-11-30
+    session_07_ci_credits: 8.0                             # 7.0 (Nov 23) + 1.0 (Nov 30)
+    session_07_customer_delivery_subtotal_credits: 352.0220 # 320.0 human + 24.0220 agent + 8.0 CI
+    s6_s7_cumulative_known_customer_delivery_credits: 542.4189 # 190.3969 (S6 known) + 352.0220 (S7 incl. remediation) vs 631.0 S6+S7 budget (88.5811 under budget; S6 untraced diagnostic probes marked unknown)
+    human_factory_development_credits: 100.0               # 75.0 (Nov 23) + 25.0 (Nov 30 remediation); cumulative S6+S7 Factory switch/dev = 175.0 / 150.0 (+25.0 over plan)
+    session_07_grand_total_credits: 452.0220
+    s6_s7_cumulative_human_customer_credits: 495.0         # 175.0 (S6) + 320.0 (S7 incl. remediation) vs 600.0 S6+S7 planned human budget (105.0 credits under plan)
+    s6_s7_cumulative_ci_credits: 11.0                      # 3.0 (S6) + 7.0 (S7 Nov 23) + 1.0 (S7 Nov 30) vs 6.0 S6+S7 planned CI budget (+5.0 over plan due to 5 Nov 23 CI failures)
     s8_reserve_remaining_credits: 315.0                    # 100% of S8 reserve untouched for CR-02 (HP-V2)
 
 # -----------------------------------------------------------------------------
