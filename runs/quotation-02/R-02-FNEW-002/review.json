@@ -1,0 +1,31 @@
+{
+  "task_id": "R-02",
+  "project_id": "quotation-02",
+  "workflow_id": "R-02-FNEW-002",
+  "decision": "approved",
+  "reviewer": "yaw",
+  "decided_at_utc": "2026-11-30T10:20:55.658859+00:00",
+  "tested_source_commit": "uncommitted_worktree",
+  "product_input_commit": "5c71731773f218a9cb1ad7d38368117bd2cd49ed",
+  "product_worktree_state": "uncommitted_worktree",
+  "subsequent_product_commit": null,
+  "reviewed_artifact_hashes": {
+    "quotation/calculator.py": "c549d980717c2a6b2e1f5c121c31acdd2b60fcc5deb5c702486397f2ac4bf2cd"
+  },
+  "report_path": "runs/quotation-02/R-02-FNEW-002/workflow-report.json",
+  "report_sha256": "29730d2d6ee92ba64808ab79644c739124a0578568c4744598cee6b73bdef482",
+  "test_evidence_paths": [
+    "runs/quotation-02/R-02-FNEW-002/trace.jsonl",
+    "runs/quotation-02/R-02-FNEW-002/manifest.json"
+  ],
+  "accepted_criteria": [
+    "HP-AC01",
+    "HP-AC02 (Q01, Q03)",
+    "HP-AC04 (E01)"
+  ],
+  "open_criteria": [
+    "Final customer acceptance by instructor in live review (pending_customer_acceptance)"
+  ],
+  "rationale": "Controlled F-NEW (58e55bb) experiment run R-02-FNEW-002 on fresh isolated copy of HP-V1 Q-BASE (5c71731). Confirmed RED before change (exit_code=1), Python AST delta mode (delta_keys=['calculation_note']), GREEN after change (verify_r02_baseline.py exit_code=0, 0 regressions), and git apply --check passed. Isolated experiment; not merged into customer release.",
+  "identity_assurance": "self_declared_course_review"
+}

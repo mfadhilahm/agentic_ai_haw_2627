@@ -1,0 +1,11 @@
+--- a/quotation/calculator.py
++++ b/quotation/calculator.py
+@@ -26,7 +26,7 @@
+ FREE_SHIPPING_THRESHOLD_CENTS = 50000
+ SHIPPING_FEE_CENTS = 1200
+ COURSE_NOTICE = "Net amounts – course project, not a binding quotation"
+-CALCULATION_NOTE = None
++CALCULATION_NOTE = "Net amounts; shipping shown separately."
+ 
+ DEFAULT_CATALOGUE_PATH = Path(__file__).resolve().parents[1] / CATALOGUE_REL_PATH
+ 

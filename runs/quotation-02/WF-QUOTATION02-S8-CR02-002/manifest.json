@@ -1,0 +1,53 @@
+{
+  "company": "HAW Agentic Software Factory",
+  "session": 6,
+  "project_id": "quotation-02",
+  "customer_task_id": "HP-S8-CR02",
+  "team_size": 6,
+  "factory_commit": "58e55bb57c4c52d6d1f82de02b218cc83871d21b",
+  "factory_commit_clean": true,
+  "factory_dirty_files": [],
+  "workflow_code_sha256": "0f91dfb2bf0892fe1daa028ac8f691d163fd0dbf65dfa3f1c5f9cbd9980a2e06",
+  "product_input_commit": "932a3e7acbfc9f00b7b3531a6fde04e375987c5f",
+  "product_worktree_state": "committed_after_review",
+  "product_output_commit": "uncommitted_worktree",
+  "subsequent_product_commit": "0779e773e2cbc64fcaa152e6938dffe6ef2669ca",
+  "workflow_ids": [
+    "WF-QUOTATION02-S8-CR02-002"
+  ],
+  "run_ids": [
+    "29f3b856-37a5-4d46-b2b4-bae34c8ab1ae",
+    "7db86efc-bdfc-48dc-80d9-86bc1faf8482",
+    "e5781ca1-aa5f-4b03-8747-33ab8e787110"
+  ],
+  "llm_provider": "ollama",
+  "llm_model": "qwen3:4b",
+  "model_tag_or_digest": "qwen3:4b@359d7dd4bcda",
+  "test_commands": [
+    "python -m pytest -q",
+    "python -m pytest tests/test_quotation_s8.py -q (in ../client-02-quotation)"
+  ],
+  "product_test_passed": true,
+  "iterations_used": 1,
+  "max_correction_loops": 2,
+  "mock_runs_are_separate": false,
+  "review_file": "runs/quotation-02/WF-QUOTATION02-S8-CR02-002/review.json",
+  "artifact_hashes": {
+    "quotation/calculator.py": "f89596bfd93fdbab436d6e96e6ae0da6d74285b304c7968bee942dacc41f88db"
+  },
+  "issue_and_pr_references": [
+    "https://github.com/minhnyn/client-02-quotation/issues/1",
+    "https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/4",
+    "https://github.com/minhnyn/client-02-quotation/issues/2",
+    "https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/5",
+    "https://github.com/minhnyn/client-02-quotation/blob/932a3e7acbfc9f00b7b3531a6fde04e375987c5f/docs/issue-03-session-08-cr02.md"
+  ],
+  "cost_records": "costs/usage.csv",
+  "total_estimated_agent_credits": 3.2396,
+  "llm_settings": {
+    "temperature": 0.0,
+    "reasoning": false,
+    "json_mode": true,
+    "min_output_tokens": 1024
+  }
+}

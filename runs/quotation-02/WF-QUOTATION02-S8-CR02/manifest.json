@@ -1,0 +1,55 @@
+{
+  "company": "HAW Agentic Software Factory",
+  "session": 6,
+  "project_id": "quotation-02",
+  "customer_task_id": "HP-S8-CR02",
+  "team_size": 6,
+  "factory_commit": "58e55bb57c4c52d6d1f82de02b218cc83871d21b",
+  "factory_commit_clean": true,
+  "factory_dirty_files": [],
+  "workflow_code_sha256": "0f91dfb2bf0892fe1daa028ac8f691d163fd0dbf65dfa3f1c5f9cbd9980a2e06",
+  "product_input_commit": "6f222c1caf8bcf7c1f186fdbd65f380d29e70afb",
+  "product_worktree_state": "uncommitted_worktree (rejected_not_committed)",
+  "product_output_commit": "uncommitted_worktree",
+  "subsequent_product_commit": null,
+  "workflow_ids": [
+    "WF-QUOTATION02-S8-CR02"
+  ],
+  "run_ids": [
+    "c32f5b42-1884-4408-8333-30a134f60f4b",
+    "ef147ad6-2b29-4eaa-b116-4ae0a4fb015b",
+    "b09fd693-029d-4c52-b745-f9bcd8d0e89d",
+    "a2340c2e-66a6-4164-ae35-607219a70352",
+    "eae34b2f-72f1-4aa1-b29d-2dbe862d473c"
+  ],
+  "llm_provider": "ollama",
+  "llm_model": "qwen3:4b",
+  "model_tag_or_digest": "qwen3:4b@359d7dd4bcda",
+  "test_commands": [
+    "python -m pytest -q",
+    "python -m pytest tests/test_quotation_s8.py -q (in ../client-02-quotation)"
+  ],
+  "product_test_passed": false,
+  "iterations_used": 2,
+  "max_correction_loops": 2,
+  "mock_runs_are_separate": false,
+  "review_file": "runs/quotation-02/WF-QUOTATION02-S8-CR02/review.json",
+  "artifact_hashes": {
+    "quotation/calculator.py": "f89596bfd93fdbab436d6e96e6ae0da6d74285b304c7968bee942dacc41f88db"
+  },
+  "issue_and_pr_references": [
+    "https://github.com/minhnyn/client-02-quotation/issues/1",
+    "https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/4",
+    "https://github.com/minhnyn/client-02-quotation/issues/2",
+    "https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/5",
+    "https://github.com/minhnyn/client-02-quotation/blob/6f222c1caf8bcf7c1f186fdbd65f380d29e70afb/docs/issue-03-session-08-cr02.md"
+  ],
+  "cost_records": "costs/usage.csv",
+  "total_estimated_agent_credits": 5.4102,
+  "llm_settings": {
+    "temperature": 0.0,
+    "reasoning": false,
+    "json_mode": true,
+    "min_output_tokens": 1024
+  }
+}

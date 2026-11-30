@@ -1,0 +1,31 @@
+{
+  "task_id": "HP-S8-CR02",
+  "project_id": "quotation-02",
+  "workflow_id": "WF-QUOTATION02-S8-CR02-002",
+  "decision": "approved",
+  "reviewer": "saad",
+  "decided_at_utc": "2026-11-30T10:33:04.708366+00:00",
+  "tested_source_commit": "0779e773e2cbc64fcaa152e6938dffe6ef2669ca",
+  "product_input_commit": "932a3e7acbfc9f00b7b3531a6fde04e375987c5f",
+  "product_worktree_state": "committed_after_review",
+  "subsequent_product_commit": "0779e773e2cbc64fcaa152e6938dffe6ef2669ca",
+  "reviewed_artifact_hashes": {
+    "quotation/calculator.py": "f89596bfd93fdbab436d6e96e6ae0da6d74285b304c7968bee942dacc41f88db"
+  },
+  "report_path": "runs/quotation-02/WF-QUOTATION02-S8-CR02-002/workflow-report.json",
+  "report_sha256": "7c840cef641fff0f3a304a477f45332454a431f0a15db5b66b3ea28de2296579",
+  "test_evidence_paths": [
+    "runs/quotation-02/WF-QUOTATION02-S8-CR02-002/trace.jsonl",
+    "runs/quotation-02/WF-QUOTATION02-S8-CR02-002/manifest.json"
+  ],
+  "accepted_criteria": [
+    "HP-AC01",
+    "HP-AC02 (Q01, Q03)",
+    "HP-AC04 (E01)"
+  ],
+  "open_criteria": [
+    "Final customer acceptance by instructor in live review (pending_customer_acceptance)"
+  ],
+  "rationale": "Approved CR-02 (HP-V2) release v1.1.0-hp-v2 (0779e77) delivered by WF-QUOTATION02-S8-CR02-002 on F-NEW (58e55bb). Verified Q01-Q14 under HP-V2 (specifically Q06=45000, Q10=40000, Q11=40250, Q12=17375), unchanged discounts/ROUND_HALF_UP, all E01-E10 rejections, dynamic HP-V2 Web UI & JSON export parity, fresh checkout without Factory, and untouched Nordwerk 84d5baf. External customer acceptance remains pending_customer_acceptance.",
+  "identity_assurance": "self_declared_course_review"
+}
