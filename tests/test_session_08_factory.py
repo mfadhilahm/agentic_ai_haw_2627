@@ -127,9 +127,8 @@ class _FakeDeltaOnlyCR02LLM:
         )
 
 
-def test_fnew_ast_python_baseline_extraction_and_export_pre_gate() -> None:
-    """A4: Verify AST extraction on Q-BASE vs placeholder and deterministic export pre-gate."""
-    # Placeholder must return empty baseline (strict no-fallback)
+def test_fnew_single_intervention_ast_python_baseline_extraction() -> None:
+    """A4: Verify single F-NEW intervention (AST extraction on Q-BASE vs placeholder, strict no-fallback)."""
     assert extract_verified_baseline_from_python_module('"""TODO_FACTORY_GENERATION"""') == {}
     assert extract_verified_baseline_from_python_module("def broken(:") == {}
 
@@ -143,20 +142,6 @@ def test_fnew_ast_python_baseline_extraction_and_export_pre_gate() -> None:
     assert extracted["free_shipping_threshold_cents"] == "50000"
     assert extracted["discount_tier_50_min_qty"] == "50"
     assert "calculation_note" not in extracted
-
-    # Deterministic export pre-gate catches a module that sets CALCULATION_NOTE but lacks export_quotation_json
-    broken_export_py = (
-        'RULE_VERSION = "HP-V1"\n'
-        'CALCULATION_NOTE = "Net amounts; shipping shown separately."\n'
-        "class QuotationValidationError(ValueError): pass\n"
-        "def load_catalogue(p=None): return {}\n"
-        "def calculate_quotation(items): return {}\n"
-    )
-    findings = validate_python_module_pre_gate(
-        broken_export_py,
-        required_content={"calculation_note": "Net amounts; shipping shown separately."},
-    )
-    assert any("export pre-gate" in f.lower() for f in findings)
 
 
 def test_fnew_r02_delta_mode_prompts_only_single_key_and_rejects_missing_delta(
@@ -273,6 +258,9 @@ def test_s8_cr02_config_and_delta_delivery_passes_hp_v2_tests(tmp_path: Path) ->
     assert "-SHIPPING_FEE_CENTS = 1200" in patch_text
     assert "+SHIPPING_FEE_CENTS = 1500" in patch_text
 
+    manifest_data = json.loads(Path(res.manifest_file).read_text(encoding="utf-8"))
+    assert manifest_data["session"] == 8
+
     rev_path = record_customer_human_review(
         Path(res.run_directory) / "workflow-report.json",
         reviewer="saad",
@@ -280,4 +268,7 @@ def test_s8_cr02_config_and_delta_delivery_passes_hp_v2_tests(tmp_path: Path) ->
         tested_source_commit="1234567890abcdef1234567890abcdef12345678",
         rationale="Verified HP-V2 Q01-Q14 (incl. Q06/Q10/Q11) and E01-E10.",
     )
-    assert json.loads(rev_path.read_text(encoding="utf-8"))["decision"] == "approved"
+    rev_data = json.loads(rev_path.read_text(encoding="utf-8"))
+    assert rev_data["decision"] == "approved"
+    assert any("HP-AC08" in c for c in rev_data["accepted_criteria"])
+    assert any("HP-AC09" in c for c in rev_data["accepted_criteria"])

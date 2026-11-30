@@ -468,8 +468,8 @@ def extract_verified_baseline_from_python_module(
     py_code: str,
     contract: dict[str, Any] | None = None,
 ) -> dict[str, str]:
-    """Session 8 F-NEW intervention #1: Inspect an existing Python product module via AST
-    and extract verified baseline rule constants matching rule_constant_map.
+    """Single Session 8 F-NEW intervention: Inspect an existing Python product module via AST
+    and extract verified baseline rule constants matching rule_constant_map for delta-key merging.
 
     Returns {} if the module is empty, contains TODO_FACTORY_GENERATION, has a SyntaxError,
     or lacks required contract classes/functions. Never fabricates defaults for placeholders.
@@ -844,22 +844,6 @@ def validate_python_module_pre_gate(
         elif str(expected_val) not in py_code:
             findings.append(
                 f"Missing required business rule literal for '{key}': {expected_val!r}"
-            )
-
-    # Session 8 F-NEW intervention #2: Deterministic export contract check in AST before external pytest
-    if required_content.get("calculation_note"):
-        string_literals = {
-            node.value
-            for node in ast.walk(tree)
-            if isinstance(node, ast.Constant) and isinstance(node.value, str)
-        }
-        if "calculation_note" not in string_literals:
-            findings.append(
-                "Deterministic export pre-gate failed: 'calculation_note' JSON key not referenced in module AST."
-            )
-        if "export_quotation_json" not in defined_funcs:
-            findings.append(
-                "Deterministic export pre-gate failed: missing 'export_quotation_json' function for R-02."
             )
 
     return findings
@@ -1679,6 +1663,25 @@ def run_customer_delivery_workflow(
             ]
         if isinstance(cfg_data.get("session"), int):
             cfg_session = int(cfg_data["session"])
+
+        # Resolve task-specific session and acceptance criteria overrides when declared
+        upper_tid = task.task_id.upper()
+        task_meta_block: dict[str, Any] | None = None
+        if upper_tid.startswith("HP-S8") and isinstance(cfg_data.get("s8_cr02_task"), dict):
+            task_meta_block = cfg_data["s8_cr02_task"]
+        elif upper_tid.startswith("HP-S7-FAULT") and isinstance(cfg_data.get("s7_fault_task"), dict):
+            task_meta_block = cfg_data["s7_fault_task"]
+        elif upper_tid.startswith("HP-S7") and isinstance(cfg_data.get("s7_customer_task"), dict):
+            task_meta_block = cfg_data["s7_customer_task"]
+        elif upper_tid.startswith("R-02") and isinstance(cfg_data.get("r02_reference_task"), dict):
+            task_meta_block = cfg_data["r02_reference_task"]
+        if isinstance(task_meta_block, dict):
+            if isinstance(task_meta_block.get("session"), int):
+                cfg_session = int(task_meta_block["session"])
+            if isinstance(task_meta_block.get("acceptance_criteria_in_scope"), list):
+                cfg_acceptance_criteria = [
+                    str(x) for x in task_meta_block["acceptance_criteria_in_scope"]
+                ]
     except Exception:
         cfg_data = {}
 
