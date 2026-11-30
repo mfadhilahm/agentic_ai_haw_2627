@@ -1,0 +1,260 @@
+diff --git a/config/projects/quotation-02.yaml b/config/projects/quotation-02.yaml
+index d2c500a..f86f622 100644
+--- a/config/projects/quotation-02.yaml
++++ b/config/projects/quotation-02.yaml
+@@ -116,6 +116,14 @@ python_module_contract:
+ # Session 7 Customer Delivery Task: Full HP-V1 Calculation & JSON Export (HP-AC01..HP-AC07, A1, A2, B1..B6)
+ s7_customer_task:
+   task_id: "HP-S7-001"
++  session: 7
++  acceptance_criteria_in_scope:
++    - "HP-AC01"
++    - "HP-AC03 (Q01-Q14 HP-V1)"
++    - "HP-AC04 (E01-E10)"
++    - "HP-AC05"
++    - "HP-AC06"
++    - "HP-AC07"
+   description: "Complete HP-V1 quotation calculation (Q01-Q14, all 3 SKUs, ROUND_HALF_UP, E01-E10 validation) and consistent JSON export helper in quotation/calculator.py verified against tests/test_quotation_s7.py."
+   product_input_files:
+     - "docs/issue-02-session-07.md"
+@@ -131,6 +139,9 @@ s7_customer_task:
+ # Session 7 Controlled Business Fault Task: 5% discount wrongly starts above 50 (quantity > 50 / min_qty 51; A3, A4, L7.2, L7.3)
+ s7_fault_task:
+   task_id: "HP-S7-FAULT-001"
++  session: 7
++  acceptance_criteria_in_scope:
++    - "HP-AC03 (Q03 boundary fault detection)"
+   description: "Controlled business fault injection: set 5% discount boundary to strictly above 50 (quantity >= 51) instead of from 50 (quantity >= 50) so Q03 yields 13700 instead of 13075 cents and is blocked by tests/test_quotation_s7.py."
+   product_input_files:
+     - "docs/issue-02-session-07.md"
+@@ -144,9 +155,12 @@ s7_fault_task:
+     discount_tier_50_min_qty: "51"
+     discount_tier_100_min_qty: "100"
+ 
+-# Isolated Session 7 Reference Experiment Baseline Task (R-02 on isolated copy of Q-BASE; C1, C3, L7.4)
++# Isolated Session 7/8 Reference Experiment Baseline Task (R-02 on isolated copy of Q-BASE; C1, C3, L7.4, L8.3)
+ r02_reference_task:
+   task_id: "R-02"
++  session: 8
++  acceptance_criteria_in_scope:
++    - "R-02 (isolated experiment on HP-V1 Q-BASE)"
+   description: "Ergänze im exportierten Angebots-JSON das Feld calculation_note mit dem festen Text 'Net amounts; shipping shown separately.'. Anzeige, Geldwerte und Fehlerbehandlung bleiben unverändert. Ergänze einen Test für das Feld; alle bisherigen Fachtests müssen weiter bestehen."
+   product_input_files:
+     - "docs/issue-02-session-07.md"
+@@ -159,3 +173,30 @@ r02_reference_task:
+     - "calculation_note"
+   additional_required_content:
+     calculation_note: "Net amounts; shipping shown separately."
++
++# Session 8 Customer Change Request CR-02 (HP-V2 Shipping Rule: 1500 ct below 40000 ct, 0 ct from 40000 ct; A1..A3, HP-AC08, HP-AC09)
++s8_cr02_task:
++  task_id: "HP-S8-CR02"
++  session: 8
++  acceptance_criteria_in_scope:
++    - "HP-AC01"
++    - "HP-AC03..HP-AC07 (under HP-V2)"
++    - "HP-AC08 (CR-02 HP-V2 shipping rule)"
++    - "HP-AC09 (technical handover)"
++  description: "Implement CR-02 (HP-V2 shipping rule): charge 1500 cents shipping when goods_net_cents < 40000 after discount, 0 cents when goods_net_cents >= 40000. Keep catalogue prices, discount tiers, ROUND_HALF_UP rounding, and E01-E10 validation unchanged. Verify Q01-Q14 (especially Q06, Q10, Q11) and E01-E10 in tests/test_quotation_s8.py."
++  product_input_files:
++    - "docs/issue-03-session-08-cr02.md"
++    - "data/HansePack_Katalog.json"
++    - "data/HansePack_Referenzfaelle.json"
++    - "quotation/calculator.py"
++  product_test_target: "tests/test_quotation_s8.py"
++  delta_keys:
++    - "rule_version"
++    - "free_shipping_threshold_cents"
++    - "shipping_fee_cents"
++  additional_required_content:
++    rule_version: "HP-V2"
++    free_shipping_threshold_cents: "40000"
++    shipping_fee_cents: "1500"
++    discount_tier_50_min_qty: "50"
++    discount_tier_100_min_qty: "100"
+diff --git a/src/agents/customer_delivery_workflow.py b/src/agents/customer_delivery_workflow.py
+index 8cd2229..5ef17f5 100644
+--- a/src/agents/customer_delivery_workflow.py
++++ b/src/agents/customer_delivery_workflow.py
+@@ -144,6 +144,13 @@ HANSEPACK_R02_REQUIRED_RULES: dict[str, str] = {
+     "calculation_note": "Net amounts; shipping shown separately.",
+ }
+ 
++HANSEPACK_S8_CR02_REQUIRED_RULES: dict[str, str] = {
++    **HANSEPACK_S7_REQUIRED_RULES,
++    "rule_version": "HP-V2",
++    "free_shipping_threshold_cents": "40000",
++    "shipping_fee_cents": "1500",
++}
++
+ FORBIDDEN_PRODUCT_LLM_IMPORTS: tuple[str, ...] = (
+     "openai",
+     "ollama",
+@@ -379,6 +386,10 @@ def build_task_from_project_config(
+         cfg.get("s7_customer_task"), dict
+     ):
+         s7_cfg = cfg["s7_customer_task"]
++    elif upper_task_id.startswith("HP-S8") and isinstance(
++        cfg.get("s8_cr02_task"), dict
++    ):
++        s7_cfg = cfg["s8_cr02_task"]
+     elif upper_task_id.startswith("R-02") and isinstance(
+         cfg.get("r02_reference_task"), dict
+     ):
+@@ -453,6 +464,64 @@ def extract_verified_baseline_from_product_html(html_text: str) -> dict[str, str
+     return dict(SESSION_04_REQUIRED_CONTENT)
+ 
+ 
++def extract_verified_baseline_from_python_module(
++    py_code: str,
++    contract: dict[str, Any] | None = None,
++) -> dict[str, str]:
++    """Single Session 8 F-NEW intervention: Inspect an existing Python product module via AST
++    and extract verified baseline rule constants matching rule_constant_map for delta-key merging.
++
++    Returns {} if the module is empty, contains TODO_FACTORY_GENERATION, has a SyntaxError,
++    or lacks required contract classes/functions. Never fabricates defaults for placeholders.
++    """
++    if not isinstance(py_code, str) or not py_code.strip():
++        return {}
++    if "TODO_FACTORY_GENERATION" in py_code:
++        return {}
++    try:
++        tree = ast.parse(py_code)
++    except SyntaxError:
++        return {}
++
++    effective_contract = (
++        contract if isinstance(contract, dict) else DEFAULT_PYTHON_MODULE_CONTRACT
++    )
++    req_classes = [str(c) for c in (effective_contract.get("required_classes") or [])]
++    req_funcs = [str(f) for f in (effective_contract.get("required_functions") or [])]
++    defined_classes = {
++        node.name for node in tree.body if isinstance(node, ast.ClassDef)
++    }
++    defined_funcs = {
++        node.name for node in tree.body if isinstance(node, ast.FunctionDef)
++    }
++    if any(c not in defined_classes for c in req_classes):
++        return {}
++    if any(f not in defined_funcs for f in req_funcs):
++        return {}
++
++    assigned_consts: dict[str, Any] = {}
++    for node in tree.body:
++        if (
++            isinstance(node, ast.Assign)
++            and len(node.targets) == 1
++            and isinstance(node.targets[0], ast.Name)
++        ):
++            try:
++                assigned_consts[node.targets[0].id] = ast.literal_eval(node.value)
++            except Exception:
++                pass
++
++    rule_const_map = {
++        str(k): str(v)
++        for k, v in (effective_contract.get("rule_constant_map") or {}).items()
++    }
++    baseline: dict[str, str] = {}
++    for rule_key, const_name in rule_const_map.items():
++        if const_name in assigned_consts and assigned_consts[const_name] is not None:
++            baseline[rule_key] = str(assigned_consts[const_name])
++    return baseline
++
++
+ def validate_rendered_html_pre_gate(
+     de_html: str,
+     required_content: dict[str, str],
+@@ -1594,6 +1663,25 @@ def run_customer_delivery_workflow(
+             ]
+         if isinstance(cfg_data.get("session"), int):
+             cfg_session = int(cfg_data["session"])
++
++        # Resolve task-specific session and acceptance criteria overrides when declared
++        upper_tid = task.task_id.upper()
++        task_meta_block: dict[str, Any] | None = None
++        if upper_tid.startswith("HP-S8") and isinstance(cfg_data.get("s8_cr02_task"), dict):
++            task_meta_block = cfg_data["s8_cr02_task"]
++        elif upper_tid.startswith("HP-S7-FAULT") and isinstance(cfg_data.get("s7_fault_task"), dict):
++            task_meta_block = cfg_data["s7_fault_task"]
++        elif upper_tid.startswith("HP-S7") and isinstance(cfg_data.get("s7_customer_task"), dict):
++            task_meta_block = cfg_data["s7_customer_task"]
++        elif upper_tid.startswith("R-02") and isinstance(cfg_data.get("r02_reference_task"), dict):
++            task_meta_block = cfg_data["r02_reference_task"]
++        if isinstance(task_meta_block, dict):
++            if isinstance(task_meta_block.get("session"), int):
++                cfg_session = int(task_meta_block["session"])
++            if isinstance(task_meta_block.get("acceptance_criteria_in_scope"), list):
++                cfg_acceptance_criteria = [
++                    str(x) for x in task_meta_block["acceptance_criteria_in_scope"]
++                ]
+     except Exception:
+         cfg_data = {}
+ 
+@@ -1696,19 +1784,25 @@ def run_customer_delivery_workflow(
+             except Exception:
+                 pass
+ 
+-        # F-NEW #1: Check if HTML target_product_file already contains verified R-BASE content
++        # F-NEW #1 (HTML S5 + Python S8): Extract verified baseline from full untruncated target product file
++        full_target_source = state.get("initial_file_snapshot") or loaded_files.get(
++            t.target_product_file, ""
++        )
+         verified_baseline = (
+-            {}
+-            if t.target_product_file.endswith(".py")
+-            else extract_verified_baseline_from_product_html(
+-                loaded_files.get(t.target_product_file, "")
++            extract_verified_baseline_from_python_module(
++                full_target_source,
++                contract=python_module_contract,
+             )
++            if t.target_product_file.endswith(".py")
++            else extract_verified_baseline_from_product_html(full_target_source)
+         )
+         delta_keys: list[str] = []
+         baseline_content: dict[str, str] = {}
+         if verified_baseline:
+             candidate_deltas = [
+-                k for k in req_map.keys() if k not in verified_baseline
++                k
++                for k, v in req_map.items()
++                if k not in verified_baseline or str(verified_baseline[k]) != str(v)
+             ]
+             if candidate_deltas:
+                 delta_keys = candidate_deltas
+@@ -1980,8 +2074,32 @@ def run_customer_delivery_workflow(
+             try:
+                 parsed_fields = _extract_json_dict(text)
+                 if is_python_quotation:
++                    if use_delta_mode and "python_code" not in parsed_fields:
++                        flat_llm_fields: dict[str, Any] = {}
++                        for nested_key in ("required_content", "content"):
++                            if isinstance(parsed_fields.get(nested_key), dict):
++                                flat_llm_fields.update(parsed_fields[nested_key])
++                        flat_llm_fields.update(parsed_fields)
++                        missing_deltas = [
++                            dk
++                            for dk in handover.delta_keys
++                            if flat_llm_fields.get(dk) is None
++                            or not str(flat_llm_fields.get(dk)).strip()
++                        ]
++                        if missing_deltas:
++                            raise ValueError(
++                                "LLM Python implementation output is missing required delta keys "
++                                "(no fallback allowed): " + ", ".join(missing_deltas)
++                            )
++                        effective_py_fields = {
++                            **handover.baseline_content,
++                            **flat_llm_fields,
++                        }
++                    else:
++                        effective_py_fields = parsed_fields
++
+                     rendered_content = render_python_module_from_contract(
+-                        parsed_fields,
++                        effective_py_fields,
+                         required_content=handover.required_content,
+                         contract=python_module_contract,
+                     )

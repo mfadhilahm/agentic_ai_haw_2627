@@ -1,27 +1,36 @@
-Fresh checkout verification of client-02-quotation tag v1.1.0-hp-v2 (0779e773e2cbc64fcaa152e6938dffe6ef2669ca):
-
-============================= test session starts =============================
+﻿============================= test session starts =============================
 platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\yawpo\PycharmProjects\agentic_ai_haw_2627\.venv\Scripts\python.exe
 cachedir: .pytest_cache
-rootdir: C:\Users\yawpo\AppData\Local\Temp\fresh_hpv2__bodf21y\client-02-quotation
+rootdir: C:\Users\yawpo\PycharmProjects\client-02-quotation
 configfile: pytest.ini
 plugins: anyio-4.15.1, langsmith-0.14.7
-collecting ... collected 6 items
+collecting ... collected 16 items
 
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_01_fixture_provenance_zero_factory_dependency_and_no_r02_leakage PASSED [ 16%]
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_02_all_valid_cases_q01_to_q14_discounts_and_rounding_preserved 
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_02_all_valid_cases_q01_to_q14_discounts_and_rounding_preserved PASSED [ 33%]
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2 
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2 PASSED [ 50%]
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_04_all_invalid_cases_e01_to_e10_rejected_in_python 
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_04_all_invalid_cases_e01_to_e10_rejected_in_python PASSED [ 66%]
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_05_web_ui_displays_hp_v2_notice_and_validates_in_python_backend 
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_05_web_ui_displays_hp_v2_notice_and_validates_in_python_backend PASSED [ 83%]
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation 
-tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation PASSED [100%]
+..\client-02-quotation\tests\test_quotation_s6.py::TestHansePackSession06Quotation::test_e01_quantity_zero_rejected_in_business_logic PASSED [  6%]
+..\client-02-quotation\tests\test_quotation_s6.py::TestHansePackSession06Quotation::test_fixture_provenance_sha256 PASSED [ 12%]
+..\client-02-quotation\tests\test_quotation_s6.py::TestHansePackSession06Quotation::test_q01_hp_box_quantity_1 PASSED [ 18%]
+..\client-02-quotation\tests\test_quotation_s6.py::TestHansePackSession06Quotation::test_q03_hp_box_quantity_50_discount PASSED [ 25%]
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_01_fixture_provenance_and_zero_factory_dependency PASSED [ 31%]
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_02_all_valid_cases_q01_to_q14_discounts_and_rounding_hp_v1 
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_02_all_valid_cases_q01_to_q14_discounts_and_rounding_hp_v1 PASSED [ 37%]
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v1 
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v1 PASSED [ 43%]
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_04_all_invalid_cases_e01_to_e10_rejected_in_python 
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_04_all_invalid_cases_e01_to_e10_rejected_in_python PASSED [ 50%]
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_05_web_ui_displays_notice_and_validates_in_python_backend 
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_05_web_ui_displays_notice_and_validates_in_python_backend PASSED [ 56%]
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_06_json_export_download_matches_display_and_calculation 
+..\client-02-quotation\tests\test_quotation_s7.py::TestHansePackSession07FullSuite::test_06_json_export_download_matches_display_and_calculation PASSED [ 62%]
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_01_fixture_provenance_zero_factory_dependency_and_no_r02_leakage PASSED [ 68%]
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_02_all_valid_cases_q01_to_q14_discounts_and_rounding_preserved 
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_02_all_valid_cases_q01_to_q14_discounts_and_rounding_preserved PASSED [ 75%]
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2 
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2 PASSED [ 81%]
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_04_all_invalid_cases_e01_to_e10_rejected_in_python 
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_04_all_invalid_cases_e01_to_e10_rejected_in_python PASSED [ 87%]
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_05_web_ui_displays_hp_v2_notice_and_validates_in_python_backend 
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_05_web_ui_displays_hp_v2_notice_and_validates_in_python_backend PASSED [ 93%]
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation 
+..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation PASSED [100%]
 
-==================== 6 passed, 56 subtests passed in 0.51s ====================
-
-CLI Q06: goods_net=45000, shipping=0, total_cents=45000 (rule_version=HP-V2)
-CLI Q10: goods_net=40000, shipping=0, total_cents=40000 (rule_version=HP-V2)
-CLI Q11: goods_net=38750, shipping=1500, total_cents=40250 (rule_version=HP-V2)
+=================== 16 passed, 112 subtests passed in 0.93s ===================

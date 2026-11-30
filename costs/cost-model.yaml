@@ -12,7 +12,7 @@ agent:
 
 ci:
   run_credits: 1.0
-  runs: 22
+  runs: 23
 
 session: 8
 date: 2026-11-30
@@ -113,12 +113,12 @@ human_effort:
     session_07_remediation_total_hours: 0.95 # 95.0 credits (0.70h = 70.0 customer rework/review + 0.25h = 25.0 Factory dev)
   session_08_breakdown:
     unit_definition: "All values are explicit individual person-hours (Personenstunden, 100.0 credits/h), assigned exclusively per person and activity without overlap."
-    factory_improvement_f_new_hours: 0.50    # 50.0 credits (muhammad: 0.35h, minh: 0.15h - separate one-off F-NEW development)
+    factory_improvement_f_new_hours: 0.65    # 65.0 credits (muhammad: 0.50h, minh: 0.15h - separate one-off F-NEW development & single-intervention isolation)
     customer_delivery_hours: 1.25            # 125.0 credits (saad: 0.25h, felix: 0.40h, mirko: 0.30h, yaw: 0.30h)
     rework_hours: 0.15                       # 15.0 credits (mirko: 0.15h - main.py dynamic RULE_VERSION fix caught by QA gate)
-    human_review_hours: 0.55                 # 55.0 credits (saad: 0.20h CR-02 approval, felix: 0.15h QA/fresh-checkout/Nordwerk, yaw: 0.20h R-02-FNEW analysis)
-    session_08_total_hours: 2.45             # 245.0 credits (1.95h = 195.0 customer/experiment + 0.50h = 50.0 separate F-NEW dev)
-  total_hours: 73.65
+    human_review_hours: 0.65                 # 65.0 credits (35.0 CR-02 review: saad 0.20h, felix 0.15h; 30.0 R-02 experiment review: yaw 0.30h)
+    session_08_total_hours: 2.70             # 270.0 credits (2.05h = 205.0 customer/experiment + 0.65h = 65.0 separate F-NEW dev)
+  total_hours: 73.90
 
 agent_runs:
   session_01:
@@ -552,36 +552,44 @@ credits_calculation:
     s8_reserve_remaining_credits: 315.0                    # 100% of S8 reserve untouched for CR-02 (HP-V2)
   session_08_breakdown:
     factory_commit_f_base: "4d17878e406af7c4979f86f7387b081a2d449409"
-    factory_commit_f_new: "58e55bb57c4c52d6d1f82de02b218cc83871d21b"
+    factory_commit_f_new: "34d72869bf01bc39bfa77f026934e86d00e18caa"
+    factory_commit_f_new_initial_dual: "58e55bb57c4c52d6d1f82de02b218cc83871d21b"
     product_baseline_q_base: "5c71731773f218a9cb1ad7d38368117bd2cd49ed"
-    product_release_hp_v2: "0779e773e2cbc64fcaa152e6938dffe6ef2669ca"
+    product_release_hp_v2: "c924d63c9726ba07ccaea38eac6ffa191ca796bd"
+    product_release_hp_v2_calculator_delivery: "0779e773e2cbc64fcaa152e6938dffe6ef2669ca"
     product_release_tag: "v1.1.0-hp-v2"
     nordwerk_frozen_commit: "84d5baf9fcfebd9b1c4772e63fcd6b92d70fc53f (R-S5-FINAL / v1.0.0-s5-rc on main, 10/10 tests passing)"
-    agent_credits_r02_fnew_001: 3.2181
-    agent_credits_r02_fnew_002: 3.1638
-    agent_credits_experiment_subtotal: 6.3819
+    agent_credits_r02_fnew_001_initial: 3.2181
+    agent_credits_r02_fnew_002_initial: 3.1638
+    agent_credits_r02_fnew_003_single_intervention: 3.2074
+    agent_credits_r02_fnew_004_single_intervention: 3.1730
+    agent_credits_experiment_subtotal: 12.7623
     agent_credits_cr02_blocked_run_001: 5.4102
     agent_credits_cr02_approved_run_002: 3.2396
     agent_credits_cr02_subtotal: 8.6498
-    session_08_total_agent_credits: 15.0317
+    session_08_total_agent_credits: 21.4121
     human_customer_delivery_credits: 125.0
     human_rework_credits: 15.0
-    human_review_credits: 55.0                             # 35.0 CR-02 review + 20.0 R-02 experiment review
-    session_08_ci_credits: 1.0
-    session_08_customer_and_reserve_subtotal_credits: 211.0317 # 195.0 human + 15.0317 agent + 1.0 CI vs 315.0 S8 reserve (-103.9683 under reserve)
-    human_one_off_factory_improvement_f_new_credits: 50.0  # Separate one-off F-NEW development (muhammad 35.0 + minh 15.0)
-    session_08_grand_total_credits: 261.0317
+    human_review_cr02_credits: 35.0                        # saad 20.0 + felix 15.0 (CR-02 customer review)
+    human_review_r02_experiment_credits: 30.0              # yaw 30.0 (R-02 experiment review, separated from CR-02)
+    human_review_credits: 65.0                             # 35.0 CR-02 + 30.0 R-02 experiment
+    session_08_ci_credits: 2.0                             # CI #29 (46401712200, CR-02) + CI #30 (final purified F-NEW)
+    session_08_cr02_customer_subtotal_credits: 184.6498    # 175.0 human + 8.6498 agent + 1.0 CI (58.6% of 315.0 S8 reserve)
+    session_08_r02_experiment_subtotal_credits: 43.7623    # 30.0 human review + 12.7623 agent (4 runs) + 1.0 CI (13.9% of 315.0 S8 reserve)
+    session_08_customer_and_reserve_subtotal_credits: 228.4121 # 184.6498 CR-02 + 43.7623 R-02 vs 315.0 S8 reserve (-86.5879 under reserve)
+    human_one_off_factory_improvement_f_new_credits: 65.0  # Separate one-off F-NEW development (muhammad 50.0 + minh 15.0)
+    session_08_grand_total_credits: 293.4121
   s6_s8_overall_project_balance:
     planned_s6_s7_delivery_budget_credits: 631.0
     planned_s8_reserve_budget_credits: 315.0
     planned_s6_s8_customer_total_budget_credits: 946.0
     actual_s6_known_customer_credits: 190.3969             # Partial known (untraced S6 diagnostic probes marked unknown)
     actual_s7_customer_credits_incl_remediation: 352.0220  # Includes all 7 Nov 23 CI runs + Nov 30 remediation runs
-    actual_s8_customer_and_experiment_credits: 211.0317    # Includes blocked CR-02 run (5.4102), approved CR-02 (3.2396), and R-02-FNEW-001/002 (6.3819)
-    actual_s6_s8_known_customer_total_credits: 753.4506    # 79.65% of 946.0 budget (-192.5494 under budget; S6 untraced probes remain unknown)
+    actual_s8_customer_and_experiment_credits: 228.4121    # 184.6498 CR-02 + 43.7623 R-02 experiment runs/review
+    actual_s6_s8_known_customer_total_credits: 770.8310    # 81.48% of 946.0 budget (-175.1690 under budget; S6 untraced probes remain unknown)
     planned_s6_s8_factory_switch_budget_credits: 150.0
-    actual_s6_s8_factory_switch_and_improvement_credits: 225.0 # 75.0 (S6) + 75.0 (S7) + 25.0 (S7 fix) + 50.0 (S8 F-NEW); +75.0 over initial switch plan
-    actual_s6_s8_known_combined_total_credits: 978.4506
+    actual_s6_s8_factory_switch_and_improvement_credits: 240.0 # 75.0 (S6) + 75.0 (S7) + 25.0 (S7 fix) + 65.0 (S8 F-NEW); +90.0 over initial switch plan
+    actual_s6_s8_known_combined_total_credits: 1010.8310
 
 # -----------------------------------------------------------------------------
 # Session 6–8 Customer Project 02 (HansePack Handelsgesellschaft) Budget Plan

@@ -1,0 +1,36 @@
+Nordwerk Customer 01 Isolation Verification (2026-11-30)
+Repository: ../client-01-website (https://github.com/mfadhilahm/client-01-website)
+git rev-parse HEAD: 84d5baf9fcfebd9b1c4772e63fcd6b92d70fc53f
+git tag --points-at HEAD: R-S5-FINAL
+v1.0.0-s5-rc
+git status --porcelain: <clean>
+
+Command: python -m unittest discover -s tests -p "test_*.py" -v
+Exit code: 0
+
+test_ac01_identity_and_main_statement (test_website_s3.TestNordwerkSession03Slice.test_ac01_identity_and_main_statement)
+AC-01: N-01 company name and N-02 main statement are visible. ... ok
+test_ac02_first_service_present (test_website_s3.TestNordwerkSession03Slice.test_ac02_first_service_present)
+B2 / AC-02 slice: At least one required service (N-03, N-04, or N-05) with verbatim text. ... ok
+test_ac04_contact_mailto_and_course_notice (test_website_s3.TestNordwerkSession03Slice.test_ac04_contact_mailto_and_course_notice)
+AC-04: N-08 mailto link ('Anfrage stellen' -> mailto:kontakt@nordwerk.example) and N-09 notice. ... ok
+test_placeholder_replaced_by_factory (test_website_s3.TestNordwerkSession03Slice.test_placeholder_replaced_by_factory)
+Ensure the initial scaffold placeholder has been replaced. ... ok
+test_family1_required_content_ac01_ac02_ac03 (test_website_s4.TestNordwerkSession04ReleaseCandidate.test_family1_required_content_ac01_ac02_ac03)
+Check Family 1 (Content): AC-01, AC-02 (all 3 services), AC-03 (target groups, approach, guardrails). ... ok
+test_family2_contact_and_navigation_targets_ac04_ac05 (test_website_s4.TestNordwerkSession04ReleaseCandidate.test_family2_contact_and_navigation_targets_ac04_ac05)
+Check Family 2 (Contact & Navigation): AC-04 mailto target and AC-05 internal anchor navigation. ... ok
+test_family3_local_assets_and_usability_ac05_ac06_ac07 (test_website_s4.TestNordwerkSession04ReleaseCandidate.test_family3_local_assets_and_usability_ac05_ac06_ac07)
+Check Family 3 (Local Assets & A11y/Responsive): AC-05 local files, AC-06 responsive CSS, AC-07 a11y. ... ok
+test_01_cr01_german_target_group_and_language_switch (test_website_s5.TestNordwerkSession05Release.test_01_cr01_german_target_group_and_language_switch)
+AC-09, B2, B3: Verify German target group expansion and reachable language switch to English. ... ok
+test_02_cr01_english_entry_page_and_contact (test_website_s5.TestNordwerkSession05Release.test_02_cr01_english_entry_page_and_contact)
+AC-09, B1, B3: Verify English entry page (site/en.html) strings, lang='en', title, and contact. ... ok
+test_03_regression_ac01_to_ac08 (test_website_s5.TestNordwerkSession05Release.test_03_regression_ac01_to_ac08)
+AC-01..AC-08 Regression: Verify all Session 4 German content, anchors, local assets, and a11y remain intact. ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK
+
