@@ -53,7 +53,7 @@ def get_chat_model(
             stream_usage=False,
             use_responses_api=False,
         )
-        if json_mode:
+        if json_mode and hasattr(chat_model, "bind"):
             return chat_model.bind(response_format={"type": "json_object"})
         return chat_model
 

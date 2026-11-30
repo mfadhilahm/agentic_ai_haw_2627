@@ -873,6 +873,8 @@ def validate_product_workspace_path(
 def read_product_file_tool(
     product_repo_path: str | Path,
     relative_path: str,
+    *,
+    max_chars: int | None = 8000,
 ) -> str:
     """Read a UTF-8 file inside the customer product checkout."""
     target = validate_product_workspace_path(
@@ -880,7 +882,32 @@ def read_product_file_tool(
     )
     if not target.is_file():
         raise FileNotFoundError(f"Product file not found: {relative_path}")
-    return target.read_text(encoding="utf-8")[:8000]
+    text = target.read_text(encoding="utf-8")
+    return text if max_chars is None else text[:max_chars]
+
+
+def _build_unified_diff_lines(
+    before_text: str,
+    after_text: str,
+    *,
+    fromfile: str,
+    tofile: str,
+) -> list[str]:
+    """Generate clean, git-applyable unified diff lines without truncating or gluing missing trailing newlines."""
+    before_lines = before_text.splitlines(keepends=True)
+    after_lines = after_text.splitlines(keepends=True)
+    if before_lines and not before_lines[-1].endswith("\n"):
+        before_lines[-1] += "\n"
+    if after_lines and not after_lines[-1].endswith("\n"):
+        after_lines[-1] += "\n"
+    return list(
+        difflib.unified_diff(
+            before_lines,
+            after_lines,
+            fromfile=fromfile,
+            tofile=tofile,
+        )
+    )
 
 
 def write_product_file_tool(
@@ -1635,7 +1662,7 @@ def run_customer_delivery_workflow(
     initial_snapshot = ""
     try:
         initial_snapshot = read_product_file_tool(
-            product_root, task.target_product_file
+            product_root, task.target_product_file, max_chars=None
         )
     except Exception:
         initial_snapshot = ""
@@ -1980,15 +2007,11 @@ def run_customer_delivery_workflow(
                     modified_files = [written_rel]
                     tools_used = ["write_product_file_tool"]
 
-                    diff_chunks = list(
-                        difflib.unified_diff(
-                            state.get("initial_file_snapshot", "").splitlines(
-                                keepends=True
-                            ),
-                            rendered_content.splitlines(keepends=True),
-                            fromfile=f"a/{written_rel}",
-                            tofile=f"b/{written_rel}",
-                        )
+                    diff_chunks = _build_unified_diff_lines(
+                        state.get("initial_file_snapshot", ""),
+                        rendered_content,
+                        fromfile=f"a/{written_rel}",
+                        tofile=f"b/{written_rel}",
                     )
                 else:
                     if use_delta_mode and "html_content" not in parsed_fields:
@@ -2046,15 +2069,11 @@ def run_customer_delivery_workflow(
                     modified_files = [written_rel]
                     tools_used = ["write_product_file_tool"]
 
-                    diff_chunks = list(
-                        difflib.unified_diff(
-                            state.get("initial_file_snapshot", "").splitlines(
-                                keepends=True
-                            ),
-                            html_content.splitlines(keepends=True),
-                            fromfile=f"a/{written_rel}",
-                            tofile=f"b/{written_rel}",
-                        )
+                    diff_chunks = _build_unified_diff_lines(
+                        state.get("initial_file_snapshot", ""),
+                        html_content,
+                        fromfile=f"a/{written_rel}",
+                        tofile=f"b/{written_rel}",
                     )
 
                     if en_html_content is not None:
@@ -2067,16 +2086,16 @@ def run_customer_delivery_workflow(
                         if en_rel not in modified_files:
                             modified_files.append(en_rel)
                         diff_chunks.extend(
-                            difflib.unified_diff(
-                                [],
-                                en_html_content.splitlines(keepends=True),
+                            _build_unified_diff_lines(
+                                "",
+                                en_html_content,
                                 fromfile="/dev/null",
                                 tofile=f"b/{en_rel}",
                             )
                         )
 
                 patch_file = state["run_dir"] / "changes.patch"
-                patch_file.write_text("".join(diff_chunks), encoding="utf-8")
+                patch_file.write_text("".join(diff_chunks), encoding="utf-8", newline="\n")
                 patch_path_str = _portable_path(patch_file)
                 raw_summary = parsed_fields.get("summary")
                 summary = (

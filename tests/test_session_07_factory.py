@@ -33,6 +33,7 @@ from src.agents.customer_delivery_workflow import (
     record_customer_human_review,
     render_python_module_from_contract,
     run_customer_delivery_workflow,
+    run_product_test_tool,
     validate_python_module_pre_gate,
 )
 from src.agents.task_models import (
@@ -407,6 +408,12 @@ def test_r02_baseline_executes_on_isolated_qbase_copy_without_touching_customer_
     shutil.copytree(qbase_candidate_dir, r02_isolated_dir)
     runs_dir = tmp_path / "runs"
 
+    # Baseline without R-02 change MUST be RED on verify_r02_baseline.py (no self-patching!)
+    baseline_exit, _ = run_product_test_tool(
+        r02_isolated_dir, "tests/verify_r02_baseline.py"
+    )
+    assert baseline_exit != 0, "R-02 verification test must fail (RED) on unmodified Q-BASE"
+
     r02_task, r02_rules = build_task_from_project_config(
         "quotation-02",
         product_repo_path=str(r02_isolated_dir),
@@ -430,6 +437,13 @@ def test_r02_baseline_executes_on_isolated_qbase_copy_without_touching_customer_
     assert res_r02.final_qa_result.status == "passed"
     assert res_r02.final_qa_result.pytest_exit_code == 0
     assert res_r02.human_gate_status == "pending_approval"
+
+    # Verify generated changes.patch is clean and untruncated (calculator.py > 8000 bytes)
+    patch_text = (Path(res_r02.run_directory) / "changes.patch").read_text(encoding="utf-8")
+    assert "-CALCULATION_NOTE = None\n" in patch_text
+    assert '+CALCULATION_NOTE = "Net amounts; shipping shown separately."\n' in patch_text
+    assert "items_o+" not in patch_text
+    assert len(patch_text.splitlines()) <= 15
 
     r02_code = (r02_isolated_dir / "quotation" / "calculator.py").read_text(
         encoding="utf-8"
