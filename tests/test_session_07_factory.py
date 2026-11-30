@@ -331,6 +331,8 @@ def test_s7_customer_delivery_passes_and_controlled_discount_fault_blocks_gate(
     assert "uncommitted_worktree (rejected_not_committed)" in fault_rev["product_worktree_state"]
 
     # Step 2: Corrected Session 7 Customer Delivery Run (HP-S7-001: 5% discount >= 50 -> Q03 = 13075 cents)
+    # Clear __pycache__ so fast Linux filesystems never reuse a same-second, equal-size .pyc (51 -> 50)
+    shutil.rmtree(hansepack_dir / "quotation" / "__pycache__", ignore_errors=True)
     s7_task, s7_rules = build_task_from_project_config(
         "quotation-02",
         product_repo_path=str(hansepack_dir),

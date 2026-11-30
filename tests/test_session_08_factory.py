@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -154,6 +155,7 @@ def test_fnew_r02_delta_mode_prompts_only_single_key_and_rejects_missing_delta(
     # Unmodified Q-BASE must be RED on verify_r02_baseline.py
     red_exit, _ = run_product_test_tool(product_dir, "tests/verify_r02_baseline.py")
     assert red_exit != 0
+    shutil.rmtree(product_dir / "quotation" / "__pycache__", ignore_errors=True)
 
     # 1. Missing delta key must fail cleanly without fallback
     bad_task, bad_rules = build_task_from_project_config(
@@ -216,6 +218,8 @@ def test_s8_cr02_config_and_delta_delivery_passes_hp_v2_tests(tmp_path: Path) ->
     # Before CR-02, HP-V2 tests must be RED on HP-V1 Q-BASE
     pre_exit, _ = run_product_test_tool(product_dir, "tests/test_quotation_s8.py")
     assert pre_exit != 0
+    # Clear __pycache__ so fast Linux filesystems never reuse same-second, equal-size .pyc (HP-V1/50000/1200 -> HP-V2/40000/1500)
+    shutil.rmtree(product_dir / "quotation" / "__pycache__", ignore_errors=True)
 
     cr02_task, cr02_rules = build_task_from_project_config(
         "quotation-02",
