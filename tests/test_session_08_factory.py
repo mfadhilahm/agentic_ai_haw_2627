@@ -35,6 +35,7 @@ from src.agents.customer_delivery_workflow import (
     run_customer_delivery_workflow,
     run_product_test_tool,
     validate_python_module_pre_gate,
+    verify_release_approval_covers_commit,
 )
 from tests.test_session_07_factory import (
     FakeS7ArchitectLLM,
@@ -276,3 +277,153 @@ def test_s8_cr02_config_and_delta_delivery_passes_hp_v2_tests(tmp_path: Path) ->
     assert rev_data["decision"] == "approved"
     assert any("HP-AC08" in c for c in rev_data["accepted_criteria"])
     assert any("HP-AC09" in c for c in rev_data["accepted_criteria"])
+
+
+def test_r02_export_only_interface_invariant(tmp_path: Path) -> None:
+    """S8 Feedback Point 2: Clarified interface invariant — calculation_note MUST appear ONLY in exported JSON,
+    never in calculate_quotation() (normal calculation/display API)."""
+    import importlib.util
+
+    product_dir = _seed_qbase_and_s8_tests(tmp_path)
+    r02_code = render_python_module_from_contract(
+        HANSEPACK_R02_REQUIRED_RULES,
+        required_content=HANSEPACK_R02_REQUIRED_RULES,
+    )
+    calc_path = product_dir / "quotation" / "calculator.py"
+    calc_path.write_text(r02_code, encoding="utf-8", newline="\n")
+
+    spec = importlib.util.spec_from_file_location("r02_invariant_calc", calc_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    items = [{"sku": "HP-BOX", "quantity": 50}]
+    calc_res = mod.calculate_quotation(items)
+    exp_dict = mod.build_quotation_export_payload(items)
+    exp_from_calc = mod.build_quotation_export_payload(calc_res)
+    exp_json = json.loads(mod.export_quotation_json(items))
+
+    assert "calculation_note" not in calc_res
+    assert exp_dict["calculation_note"] == "Net amounts; shipping shown separately."
+    assert exp_from_calc["calculation_note"] == "Net amounts; shipping shown separately."
+    assert exp_json["calculation_note"] == "Net amounts; shipping shown separately."
+    assert set(exp_dict.keys()) - set(calc_res.keys()) == {"calculation_note"}
+    assert set(calc_res.keys()) - set(exp_dict.keys()) == set()
+
+    # On customer HP-V2 release (CALCULATION_NOTE = None), neither calculation nor export includes calculation_note
+    v2_code = render_python_module_from_contract(
+        HANSEPACK_S8_CR02_REQUIRED_RULES,
+        required_content=HANSEPACK_S8_CR02_REQUIRED_RULES,
+    )
+    v2_path = product_dir / "quotation" / "calculator_v2.py"
+    v2_path.write_text(v2_code, encoding="utf-8", newline="\n")
+    spec_v2 = importlib.util.spec_from_file_location("v2_invariant_calc", v2_path)
+    assert spec_v2 is not None and spec_v2.loader is not None
+    mod_v2 = importlib.util.module_from_spec(spec_v2)
+    spec_v2.loader.exec_module(mod_v2)
+
+    assert "calculation_note" not in mod_v2.calculate_quotation(items)
+    assert "calculation_note" not in mod_v2.build_quotation_export_payload(items)
+
+
+def test_release_approval_must_cover_final_release_commit_and_records_effort(
+    tmp_path: Path,
+) -> None:
+    """S8 Feedback Points 1 & 3: Release approval MUST cover the final release commit (not just an earlier
+    agent delivery commit before UI/test edits) and support structured review/rework effort timing."""
+    import subprocess
+
+    product_dir = _seed_qbase_and_s8_tests(tmp_path)
+    runs_dir = tmp_path / "runs"
+
+    def _git(*args: str) -> str:
+        proc = subprocess.run(
+            ["git", *args],
+            cwd=product_dir,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return proc.stdout.strip()
+
+    _git("init")
+    _git("config", "user.name", "Test Reviewer")
+    _git("config", "user.email", "test@example.com")
+    _git("add", ".")
+    _git("commit", "-m", "initial input commit")
+
+    cr02_task, cr02_rules = build_task_from_project_config(
+        "quotation-02",
+        product_repo_path=str(product_dir),
+        task_id="HP-S8-CR02",
+        workflow_id="WF-QUOTATION02-S8-RELEASE-GATE",
+    )
+    res = run_customer_delivery_workflow(
+        cr02_task,
+        project_id="quotation-02",
+        required_content=cr02_rules,
+        architect_llm=FakeS7ArchitectLLM(),
+        implementation_llm=_FakeDeltaOnlyCR02LLM(),
+        qa_llm=FakeS7QALLM(),
+        runs_root=runs_dir,
+    )
+    _git("add", "quotation/calculator.py")
+    _git("commit", "-m", "agent delivery commit")
+    agent_commit = _git("rev-parse", "HEAD")
+
+    report_path = Path(res.run_directory) / "workflow-report.json"
+    rev_path = record_customer_human_review(
+        report_path,
+        reviewer="saad",
+        decision="approved",
+        tested_source_commit=agent_commit,
+        rationale="Initial approval on agent delivery commit only.",
+    )
+    # Before post-agent commits, approval covers HEAD
+    check_initial = verify_release_approval_covers_commit(rev_path, product_dir)
+    assert check_initial["covered"] is True
+
+    # Simulate subsequent UI/test commit after agent delivery (like 0779e77 -> c924d63)
+    (product_dir / "README.md").write_text("# Final HP-V2 Release UI/Test Polish\n", encoding="utf-8")
+    _git("add", "README.md")
+    _git("commit", "-m", "post-agent UI and test polish")
+    final_commit = _git("rev-parse", "HEAD")
+
+    # Old approval on agent_commit MUST FAIL release-commit coverage check!
+    check_stale = verify_release_approval_covers_commit(rev_path, product_dir)
+    assert check_stale["covered"] is False
+    assert len(check_stale["unapproved_commits"]) == 1
+    assert "post-agent UI and test polish" in check_stale["unapproved_commits"][0]
+
+    # Re-approve explicitly against final_release_commit with all release files & measured effort
+    rev_final_path = record_customer_human_review(
+        report_path,
+        reviewer="saad",
+        decision="approved",
+        agent_delivery_commit=agent_commit,
+        final_release_commit=final_commit,
+        post_agent_commits_reviewed=[final_commit[:7]],
+        product_repo_path=product_dir,
+        extra_reviewed_files=["quotation/calculator.py", "README.md", "tests/test_quotation_s8.py"],
+        review_duration_minutes=14.5,
+        rework_duration_minutes=9.0,
+        effort_measurement_basis="measured_timer",
+        rationale="Explicitly reviewed and approved final release commit including post-agent UI/test changes.",
+    )
+    rev_final = json.loads(rev_final_path.read_text(encoding="utf-8"))
+    assert rev_final["final_release_commit"] == final_commit
+    assert rev_final["agent_delivery_commit"] == agent_commit
+    assert rev_final["review_duration_minutes"] == 14.5
+    assert rev_final["rework_duration_minutes"] == 9.0
+    assert rev_final["effort_measurement_basis"] == "measured_timer"
+    assert "README.md" in rev_final["reviewed_artifact_hashes"]
+
+    check_final = verify_release_approval_covers_commit(rev_final_path, product_dir)
+    assert check_final["covered"] is True
+    assert check_final["target_commit"] == final_commit
+
+    # Any unapproved file drift on disk is also caught
+    (product_dir / "README.md").write_text("# Unapproved drift\n", encoding="utf-8")
+    check_drift = verify_release_approval_covers_commit(rev_final_path, product_dir)
+    assert check_drift["covered"] is False
+    assert any("SHA-256 drift" in f for f in check_drift["findings"])

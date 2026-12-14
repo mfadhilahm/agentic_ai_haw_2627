@@ -139,10 +139,10 @@ def _create_s7_temp_hansepack_checkout(tmp_path: Path, dirname: str = "client-02
         encoding="utf-8",
     )
 
-    # Write R-02 baseline verification test (verifies calculation_note + all Q01-Q14 and E01-E10)
+    # Write R-02 baseline verification test (human-prepared oracle: export-only calculation_note + all Q01-Q14 and E01-E10)
     (product_dir / "tests" / "verify_r02_baseline.py").write_text(
         "import json\n"
-        "from quotation.calculator import calculate_quotation, export_quotation_json\n"
+        "from quotation.calculator import build_quotation_export_payload, calculate_quotation, export_quotation_json\n"
         "from tests.test_quotation_s7 import (\n"
         "    test_all_invalid_cases_e01_to_e10_rejected,\n"
         "    test_all_valid_cases_q01_to_q14_hp_v1,\n"
@@ -151,7 +151,10 @@ def _create_s7_temp_hansepack_checkout(tmp_path: Path, dirname: str = "client-02
         "    test_all_valid_cases_q01_to_q14_hp_v1()\n"
         "    test_all_invalid_cases_e01_to_e10_rejected()\n"
         "    q03 = calculate_quotation([{'sku': 'HP-BOX', 'quantity': 50}])\n"
-        "    assert q03.get('calculation_note') == 'Net amounts; shipping shown separately.'\n"
+        "    assert 'calculation_note' not in q03, 'calculation_note must be export-only, not in calculate_quotation'\n"
+        "    exp_dict = build_quotation_export_payload([{'sku': 'HP-BOX', 'quantity': 50}])\n"
+        "    assert exp_dict.get('calculation_note') == 'Net amounts; shipping shown separately.'\n"
+        "    assert set(exp_dict.keys()) - set(q03.keys()) == {'calculation_note'}\n"
         "    exported = json.loads(export_quotation_json([{'sku': 'HP-BOX', 'quantity': 50}]))\n"
         "    assert exported.get('calculation_note') == 'Net amounts; shipping shown separately.'\n"
         "    assert exported['goods_net_cents'] == 11875\n"

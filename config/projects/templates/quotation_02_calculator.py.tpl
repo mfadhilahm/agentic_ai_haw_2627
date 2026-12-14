@@ -204,8 +204,6 @@ def calculate_quotation(
         "shipping_cents": shipping_cents,
         "total_cents": total_cents,
     }}
-    if CALCULATION_NOTE:
-        result["calculation_note"] = CALCULATION_NOTE
     return result
 
 
@@ -215,7 +213,11 @@ def build_quotation_export_payload(
     catalogue_path: str | Path | None = None,
     rule_version: str = RULE_VERSION,
 ) -> dict[str, Any]:
-    """Build a consistent JSON export dictionary with integer cents from calculated quotation data."""
+    """Build a consistent JSON export dictionary with integer cents from calculated quotation data.
+
+    Interface invariant: optional export-only metadata such as ``calculation_note`` is added
+    strictly in the exported quotation JSON payload and never in ``calculate_quotation``.
+    """
     if isinstance(items_or_quotation, dict) and "lines" in items_or_quotation:
         payload = dict(items_or_quotation)
     else:

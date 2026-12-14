@@ -247,6 +247,9 @@ class CustomerHumanReviewRecord(BaseModel):
     product_input_commit: str
     product_worktree_state: str = "uncommitted_worktree"
     subsequent_product_commit: str | None = None
+    agent_delivery_commit: str | None = None
+    final_release_commit: str | None = None
+    post_agent_commits_reviewed: list[str] = Field(default_factory=list)
     reviewed_artifact_hashes: dict[str, str]
     report_path: str
     report_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -254,6 +257,11 @@ class CustomerHumanReviewRecord(BaseModel):
     accepted_criteria: list[str] = Field(default_factory=list)
     open_criteria: list[str] = Field(default_factory=list)
     rationale: str = Field(min_length=3)
+    review_duration_minutes: float | None = None
+    rework_duration_minutes: float | None = None
+    effort_measurement_basis: Literal[
+        "measured_timer", "retrospective_estimate", "unknown"
+    ] | None = None
     identity_assurance: str = "self_declared_course_review"
 
 
@@ -1640,6 +1648,7 @@ def run_customer_delivery_workflow(
     qa_llm: Any | None = None,
     runs_root: Path | None = None,
     enforce_clean_factory_commit: bool | None = None,
+    enable_python_ast_delta: bool = True,
 ) -> CustomerDeliveryWorkflowResult:
     """Execute the multi-agent customer delivery workflow on the external product repo."""
     resolved_project_id = task.project_id if task is not None else project_id
@@ -1788,14 +1797,19 @@ def run_customer_delivery_workflow(
         full_target_source = state.get("initial_file_snapshot") or loaded_files.get(
             t.target_product_file, ""
         )
-        verified_baseline = (
-            extract_verified_baseline_from_python_module(
-                full_target_source,
-                contract=python_module_contract,
+        if t.target_product_file.endswith(".py"):
+            verified_baseline = (
+                extract_verified_baseline_from_python_module(
+                    full_target_source,
+                    contract=python_module_contract,
+                )
+                if enable_python_ast_delta
+                else {}
             )
-            if t.target_product_file.endswith(".py")
-            else extract_verified_baseline_from_product_html(full_target_source)
-        )
+        else:
+            verified_baseline = extract_verified_baseline_from_product_html(
+                full_target_source
+            )
         delta_keys: list[str] = []
         baseline_content: dict[str, str] = {}
         if verified_baseline:
@@ -2727,8 +2741,18 @@ def record_customer_human_review(
     tested_source_commit: str | None = None,
     accepted_criteria: list[str] | None = None,
     open_criteria: list[str] | None = None,
+    agent_delivery_commit: str | None = None,
+    final_release_commit: str | None = None,
+    post_agent_commits_reviewed: list[str] | None = None,
+    product_repo_path: Path | str | None = None,
+    extra_reviewed_files: list[str] | None = None,
+    review_duration_minutes: float | None = None,
+    rework_duration_minutes: float | None = None,
+    effort_measurement_basis: Literal[
+        "measured_timer", "retrospective_estimate", "unknown"
+    ] | None = None,
 ) -> Path:
-    """Record an explicit human review decision bound to the workflow report and product artifact SHA-256."""
+    """Record an explicit human review decision bound to the workflow report and final release artifacts."""
     rpath = Path(report_path)
     clean_reviewer = reviewer.strip()
     if len(clean_reviewer) < 2:
@@ -2778,6 +2802,21 @@ def record_customer_human_review(
         except Exception:
             pass
 
+    if extra_reviewed_files:
+        repo_root = resolve_product_repo_root(
+            str(product_repo_path) if product_repo_path is not None else report.product_repo_path
+        )
+        for rel_file in extra_reviewed_files:
+            clean_rel = str(rel_file).replace("\\", "/").lstrip("./")
+            target_file = (repo_root / clean_rel).resolve()
+            if not target_file.is_file():
+                raise FileNotFoundError(
+                    f"Reviewed release artifact not found in product repo: {clean_rel}"
+                )
+            artifact_hashes[clean_rel] = hashlib.sha256(
+                target_file.read_bytes()
+            ).hexdigest()
+
     default_accepted = (
         list(report.architect_result.handover.acceptance_criteria)
         if decision == "approved"
@@ -2789,7 +2828,8 @@ def record_customer_human_review(
         else list(report.architect_result.handover.acceptance_criteria)
     )
 
-    clean_tested_commit = (tested_source_commit or "").strip()
+    clean_final_commit = (final_release_commit or "").strip()
+    clean_tested_commit = (clean_final_commit or tested_source_commit or "").strip()
     if (
         clean_tested_commit
         and clean_tested_commit not in ("unknown", "uncommitted_worktree", report.product_input_commit)
@@ -2810,6 +2850,17 @@ def record_customer_human_review(
         )
         subsequent_commit = None
 
+    resolved_agent_commit = (
+        agent_delivery_commit.strip()
+        if isinstance(agent_delivery_commit, str) and agent_delivery_commit.strip()
+        else None
+    )
+    resolved_final_commit = clean_final_commit or (
+        resolved_tested_commit
+        if resolved_tested_commit not in ("unknown", "uncommitted_worktree")
+        else None
+    )
+
     review_record = CustomerHumanReviewRecord(
         task_id=report.task_id,
         project_id=report.project_id,
@@ -2821,6 +2872,11 @@ def record_customer_human_review(
         product_input_commit=report.product_input_commit,
         product_worktree_state=worktree_state,
         subsequent_product_commit=subsequent_commit,
+        agent_delivery_commit=resolved_agent_commit,
+        final_release_commit=resolved_final_commit,
+        post_agent_commits_reviewed=[
+            str(c).strip() for c in (post_agent_commits_reviewed or []) if str(c).strip()
+        ],
         reviewed_artifact_hashes=artifact_hashes,
         report_path=_portable_path(rpath),
         report_sha256=hashlib.sha256(raw_bytes).hexdigest(),
@@ -2832,6 +2888,9 @@ def record_customer_human_review(
         if open_criteria is not None
         else default_open,
         rationale=rationale.strip(),
+        review_duration_minutes=review_duration_minutes,
+        rework_duration_minutes=rework_duration_minutes,
+        effort_measurement_basis=effort_measurement_basis,
     )
 
     if manifest_file.is_file():
@@ -2840,6 +2899,8 @@ def record_customer_human_review(
             if isinstance(manifest_data, dict):
                 manifest_data["product_worktree_state"] = worktree_state
                 manifest_data["subsequent_product_commit"] = subsequent_commit
+                if resolved_final_commit:
+                    manifest_data["final_release_commit"] = resolved_final_commit
                 manifest_file.write_text(
                     json.dumps(manifest_data, indent=2, ensure_ascii=False) + "\n",
                     encoding="utf-8",
@@ -2852,6 +2913,92 @@ def record_customer_human_review(
         review_record.model_dump_json(indent=2) + "\n", encoding="utf-8"
     )
     return review_path
+
+
+def verify_release_approval_covers_commit(
+    review_path: Path | str,
+    product_repo_path: Path | str,
+    *,
+    target_ref: str = "HEAD",
+) -> dict[str, Any]:
+    """Verify that an approved human review record explicitly covers the target release commit
+    and that every reviewed release artifact matches its recorded SHA-256 hash.
+
+    Prevents silent post-review UI/test commits from shipping under an outdated approval.
+    """
+    rpath = Path(review_path)
+    review = CustomerHumanReviewRecord.model_validate_json(rpath.read_bytes())
+    repo_root = resolve_product_repo_root(str(product_repo_path))
+
+    findings: list[str] = []
+    unapproved_commits: list[str] = []
+
+    if review.decision != "approved":
+        findings.append(f"Review decision is '{review.decision}', not 'approved'.")
+
+    rev_proc = subprocess.run(
+        ["git", "rev-parse", f"{target_ref}^{{commit}}"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        timeout=5,
+        check=False,
+    )
+    resolved_target = rev_proc.stdout.strip() if rev_proc.returncode == 0 else "unknown"
+    if resolved_target == "unknown":
+        findings.append(f"Could not resolve target Git ref '{target_ref}' in {repo_root}.")
+
+    approved_commit = (
+        review.final_release_commit or review.tested_source_commit or ""
+    ).strip()
+    if resolved_target != "unknown":
+        if not approved_commit or approved_commit in ("unknown", "uncommitted_worktree"):
+            findings.append(
+                f"Review does not bind to a committed release SHA (approved_commit={approved_commit!r})."
+            )
+        elif not (
+            resolved_target == approved_commit
+            or resolved_target.startswith(approved_commit)
+        ):
+            log_proc = subprocess.run(
+                ["git", "log", "--oneline", f"{approved_commit}..{resolved_target}"],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+            if log_proc.returncode == 0 and log_proc.stdout.strip():
+                unapproved_commits = [
+                    line.strip()
+                    for line in log_proc.stdout.splitlines()
+                    if line.strip()
+                ]
+            findings.append(
+                f"Approved commit {approved_commit} does not match target release commit {resolved_target} "
+                f"({len(unapproved_commits)} unapproved post-review commit(s))."
+            )
+
+    if target_ref == "HEAD" and resolved_target != "unknown":
+        for rel_file, expected_sha in review.reviewed_artifact_hashes.items():
+            file_path = (repo_root / rel_file).resolve()
+            if not file_path.is_file():
+                findings.append(f"Reviewed artifact missing on disk: {rel_file}")
+                continue
+            actual_sha = hashlib.sha256(file_path.read_bytes()).hexdigest()
+            if actual_sha != expected_sha:
+                findings.append(
+                    f"SHA-256 drift in reviewed artifact '{rel_file}': expected {expected_sha[:12]}..., got {actual_sha[:12]}..."
+                )
+
+    return {
+        "covered": len(findings) == 0,
+        "approved_commit": approved_commit,
+        "target_commit": resolved_target,
+        "unapproved_commits": unapproved_commits,
+        "reviewed_files_count": len(review.reviewed_artifact_hashes),
+        "findings": findings,
+    }
 
 
 def main() -> None:
