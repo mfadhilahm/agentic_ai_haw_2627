@@ -1,6 +1,6 @@
 # Session 9 – Customer 03 HarborFlow (`HF-V1` Vertical Slice)
 
-**Team:** Group 01 (`muhammad`, `minh`, `yaw`, `saad`, `felix`, `mirko`) | **Session/date:** Session 9 (`2026-12-14`) | **Freeze (Europe/Berlin):** `2026-12-14T12:00:00+01:00`
+**Team:** Group 01 (`muhammad`, `minh`, `yaw`, `saad`, `felix`, `mirko`) | **Session/date:** Session 9 (`2026-12-14`) | **Freeze (Europe/Berlin):** `2026-12-14T12:10:00+01:00`
 
 ---
 
@@ -25,10 +25,9 @@
   - Customer 02 (HansePack): [`minhnyn/client-02-quotation@2427af7`](https://github.com/minhnyn/client-02-quotation/commit/2427af7910c2a90605fcab12cb92f18921b87bf4) (`v1.1.0-hp-v2`)
   - Evidence they remain unchanged: separate repositories and untouched project configs (`config/projects/website-01.yaml`, `config/projects/quotation-02.yaml`), verified automatically by `tests/test_session_09_factory.py::test_s9_customer_isolation_preserves_nordwerk_and_hansepack` (PASSED).
 - **Customer issue and explicit acceptance criteria:**
-  - Clarification questions (5) & explicit assumptions (`A1`–`A6`): [`docs/issue-01-session-09.md`](https://github.com/SebHau99/client-03-harborflow/blob/c1dbc52646ea8aa27f13af049029b2d1df810fe3/docs/issue-01-session-09.md)
+  - Live GitHub Issue #1 (5 clarification questions & 6 explicit assumptions `A1`–`A6`): [`SebHau99/client-03-harborflow#1`](https://github.com/SebHau99/client-03-harborflow/issues/1) (version-controlled mirror: [`docs/issue-01-session-09.md`](https://github.com/SebHau99/client-03-harborflow/blob/c1dbc52646ea8aa27f13af049029b2d1df810fe3/docs/issue-01-session-09.md))
   - Scope in Session 9: `HF-AC01`, `HF-AC02`, `HF-AC03`, `HF-AC04`, `HF-AC05`, `HF-AC06` (core negative cases incl. cross-customer `unknown_order` and untrusted `note`).
   - Explicitly deferred (not pre-empted): `HF-AC07` (browser UI), `HF-AC08` (full human decision/audit UI flow), `HF-AC09` (PostgreSQL restart persistence) → Session 10; `HF-AC10` (`CR-03`) → Session 11; `HF-AC11` (`CR-04`) → Session 12.
-  - **Transparency note:** As of `2026-12-14T11:55Z`, the 5 customer questions are committed in `docs/issue-01-session-09.md` on `SebHau99/client-03-harborflow`, while the corresponding GitHub Issue #1 on `SebHau99/client-03-harborflow/issues` still needs to be opened/mirrored in the GitHub UI.
 
 ---
 
@@ -81,9 +80,8 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
   - Verified `git apply --check` on `WF-HARBORFLOW03-S9-006/changes.patch` (exit 0) and SHA-256 hashes of all 7 reviewed product files (`harborflow/engine.py`, `app.py`, `import_data.py`, `README.md`, `docs/issue-01-session-09.md`, `docs/adr-01-vertical-slice.md`, `tests/test_harborflow_s9.py`).
   - Executed `pytest tests/test_harborflow_s9.py` (`5 passed, 18 subtests`), live `uvicorn app:app --port 8000`, `import_data.py`, and official `test_smoke_public.py` (`2 passed`).
 - **Residual warnings / open items:**
-  1. Mirror `docs/issue-01-session-09.md` as GitHub Issue #1 on `SebHau99/client-03-harborflow/issues` so the instructor can answer directly in GitHub.
-  2. Untimed Session 9 human blocks (`UNK-S9-FACTORY-SWITCH`, `UNK-S9-PRODUCT-DELIVERY`, `UNK-S9-INTERMEDIATE-REVIEWS`) are explicitly recorded as `unknown` rather than guessed.
-  3. Session 10 scope (`HF-AC07` browser UI, `HF-AC08` human decision/audit UI flow, `HF-AC09` PostgreSQL restart persistence) remains open by plan.
+  1. Untimed Session 9 human blocks (`UNK-S9-FACTORY-SWITCH`, `UNK-S9-PRODUCT-DELIVERY`, `UNK-S9-INTERMEDIATE-REVIEWS`) are explicitly recorded as `unknown` rather than guessed.
+  2. Session 10 scope (`HF-AC07` browser UI, `HF-AC08` human decision/audit UI flow, `HF-AC09` PostgreSQL restart persistence) remains open by plan, pending instructor FAQ responses on [`client-03-harborflow#1`](https://github.com/SebHau99/client-03-harborflow/issues/1).
 - **Technical team decision:** `released` (Session 9 vertical slice technically approved on `c1dbc52`).
 - **Instructor's customer acceptance:** `pending` (`pending_customer_acceptance`).
 
@@ -99,16 +97,17 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
 - **Exact GitHub Actions CI run list checked against GitHub API (`2026-12-14`):**
   - [`#36` (`49266355518`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49266355518) — `2026-12-14T10:34:32Z`, commit `17a6e23`, `success` (`1.0` credit) — HarborFlow config & 3-customer tests.
   - [`#37` (`49269573106`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49269573106) — `2026-12-14T10:52:53Z`, commit `6ef65ea`, `success` (`1.0` credit) — Archived S9 Ollama runs & human gate approval.
-  - *(Note: CI runs `#32`–`#35` on `2026-12-14` belonged to Session 8 remediation commits `c9084a8`..`c0e7ae6`; `SebHau99/client-03-harborflow` has 0 GitHub Actions runs configured. Pushing this freeze commit will trigger CI `#38`.)*
+  - [`#38` (`49271777591`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49271777591) — `2026-12-14T11:05:36Z`, commit `7cc6998`, `success` (`1.0` credit) — Session 9 cost ledger & `evidence/session-09.md` freeze verification.
+  - *(Note: CI runs `#32`–`#35` on `2026-12-14` belonged to Session 8 remediation commits `c9084a8`..`c0e7ae6`; `SebHau99/client-03-harborflow` has 0 GitHub Actions runs configured. Pushing this Issue #1 link update will trigger CI `#39`.)*
 - **Known partial sum vs. explicit unknowns (`C2`):**
 
 | Cost category | Known quantity | Known credits | Status / Notes |
 |---|---:|---:|---|
 | Agent runs (`WF-HARBORFLOW03-S9-001..006`, all attempts incl. failures) | 21 LLM calls (6 workflows) | `22.7006` | Complete from `trace.jsonl` (`3.2828 + 4.3529 + 3.2160 + 3.1791 + 5.4613 + 3.2085`) |
-| GitHub Actions CI (`#36`, `#37`) | 2 runs | `2.0000` | Verified via GitHub API (`#38` pending push of this freeze) |
+| GitHub Actions CI (`#36`, `#37`, `#38`) | 3 runs | `3.0000` | Verified via GitHub API (`#39` triggered by this Issue #1 link update) |
 | Human Review (`saad`, `WF-HARBORFLOW03-S9-006`) | `0.1000` h (`6.0 min`) | `10.0000` | `measured_timer` in `review.json` |
 | Human Rework (`yaw`, `app.py` fix `c645cc3`) | `0.0833` h (`5.0 min`) | `8.3300` | `measured_timer` in `review.json` |
-| **Known Session 9 partial total** | — | **`43.0306`** | **Partial sum only — excludes the 3 `unknown` human rows below** |
+| **Known Session 9 partial total** | — | **`44.0306`** | **Partial sum only — excludes the 3 `unknown` human rows below** |
 | `UNK-S9-FACTORY-SWITCH` (`minh` + `yaw`) | `unknown` | `unknown` | `99d0836`, `84d78db`, `6a6655c`, `1562d06` not stopwatch-timed |
 | `UNK-S9-PRODUCT-DELIVERY` (`yaw` + team) | `unknown` | `unknown` | `cd3cae2`, `3fb1679`, freeze docs not stopwatch-timed |
 | `UNK-S9-INTERMEDIATE-REVIEWS` (`felix`) | `unknown` | `unknown` | Rejections on `WF-HARBORFLOW03-S9-001..005` (`review_duration_minutes: null`) |
@@ -138,6 +137,6 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
 
 ## 6. Next steps (maximum three) (`D2`)
 
-1. **Open GitHub Issue #1 on `SebHau99/client-03-harborflow` & resolve FAQ answers:** Mirror `docs/issue-01-session-09.md` as GitHub Issue #1 and incorporate the instructor's FAQ responses before starting Session 10.
+1. **Incorporate instructor FAQ responses on [`client-03-harborflow#1`](https://github.com/SebHau99/client-03-harborflow/issues/1):** Validate assumptions `A1`–`A6` against the instructor's answers before locking Session 10 requirements.
 2. **Deliver Session 10 full RC (`HF-AC07`, `HF-AC08`, `HF-AC09`):** Add the small browser view (with XSS-safe rendering of untrusted `note` strings), complete human decision + append-only audit workflow (`POST /api/v1/decisions`, `GET /api/v1/audit`), and switch persistence to PostgreSQL with restart survival tests.
 3. **Close human timing gaps & run controlled fault-injection gate for HarborFlow:** Record stopwatch-timed human effort for all Session 10 tasks in `costs/usage.csv` and execute a controlled HarborFlow fault-gate + recovery run before tagging the Session 10 Release Candidate.
