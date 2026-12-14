@@ -2075,25 +2075,32 @@ def run_customer_delivery_workflow(
                 "verbatim, plus a concise 'summary' key (under 15 words) at the end. "
                 "Do not omit any key from required_content and do not invent unrequested claims."
             )
-        compact_handover = {
-            "project_id": handover.project_id,
-            "task_id": handover.task_id,
-            "target_product_file": handover.target_product_file,
-            "required_content": prompt_required_content,
-            "required_json_keys": [*expected_keys, "summary"],
-        }
-        human_text = (
-            "/no_think\n"
-            f"Iteration: {iteration} of {t.max_correction_loops}\n"
-            f"Handover Contract:\n{json.dumps(compact_handover, ensure_ascii=False, indent=2)}\n"
-        )
         if is_python_quotation:
-            human_text += (
-                "\nRespond ONLY with ONE flat JSON object whose keys are EXACTLY "
-                f"{json.dumps([*expected_keys, 'summary'], ensure_ascii=False)}. "
-                "Copy every value verbatim from required_content (exact spelling and case), "
-                'add a concise "summary" string (under 12 words), and do NOT include wrapper keys '
-                "such as project_id, task_id, or required_json_keys.\n"
+            rules_lines = "\n".join(
+                f'- "{k}": {json.dumps(v, ensure_ascii=False)}'
+                for k, v in prompt_required_content.items()
+            )
+            human_text = (
+                "/no_think\n"
+                f"Iteration: {iteration} of {t.max_correction_loops}\n"
+                f"Project: {handover.project_id} | Task: {handover.task_id} | Target: {handover.target_product_file}\n"
+                f"Required JSON keys: {json.dumps([*expected_keys, 'summary'], ensure_ascii=False)}\n"
+                f"Exact key-value rules to emit in a flat JSON object:\n{rules_lines}\n\n"
+                'Return ONLY a flat JSON object containing every key listed in Required JSON keys '
+                'copied verbatim, plus a concise "summary" string (under 12 words).\n'
+            )
+        else:
+            compact_handover = {
+                "project_id": handover.project_id,
+                "task_id": handover.task_id,
+                "target_product_file": handover.target_product_file,
+                "required_content": prompt_required_content,
+                "required_json_keys": [*expected_keys, "summary"],
+            }
+            human_text = (
+                "/no_think\n"
+                f"Iteration: {iteration} of {t.max_correction_loops}\n"
+                f"Handover Contract:\n{json.dumps(compact_handover, ensure_ascii=False, indent=2)}\n"
             )
         if feedback:
             human_text += f"\nPrevious QA/Validation Failure Feedback to Fix:\n{feedback}\n"
