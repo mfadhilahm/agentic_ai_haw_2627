@@ -4,13 +4,31 @@
   "workflow_id": "WF-QUOTATION02-S8-CR02-002",
   "decision": "approved",
   "reviewer": "saad",
-  "decided_at_utc": "2026-11-30T10:33:04.708366+00:00",
-  "tested_source_commit": "0779e773e2cbc64fcaa152e6938dffe6ef2669ca",
+  "decided_at_utc": "2026-12-14T10:04:11.175605+00:00",
+  "tested_source_commit": "2427af7910c2a90605fcab12cb92f18921b87bf4",
   "product_input_commit": "932a3e7acbfc9f00b7b3531a6fde04e375987c5f",
   "product_worktree_state": "committed_after_review",
-  "subsequent_product_commit": "0779e773e2cbc64fcaa152e6938dffe6ef2669ca",
+  "subsequent_product_commit": "2427af7910c2a90605fcab12cb92f18921b87bf4",
+  "agent_delivery_commit": "0779e773e2cbc64fcaa152e6938dffe6ef2669ca",
+  "final_release_commit": "2427af7910c2a90605fcab12cb92f18921b87bf4",
+  "post_agent_commits_reviewed": [
+    "b3055a5",
+    "9608e90",
+    "e6069f1",
+    "c924d63",
+    "2427af7"
+  ],
   "reviewed_artifact_hashes": {
-    "quotation/calculator.py": "f89596bfd93fdbab436d6e96e6ae0da6d74285b304c7968bee942dacc41f88db"
+    "quotation/calculator.py": "1f41fb2b40568579f4c3ecd351ddec22762591059ef50188a2ce7b4059adca24",
+    "app.py": "654e583500ec7ec28c43ae3d98b9b4e645b2a232d3a496ad711080dcb99019a2",
+    "main.py": "e7829dd0daa813900bfec76dbd35d9b6b07e996e6476389572fdb9e11ce6a534",
+    "README.md": "ba3e509761cd8082e94909dbf201c83f748fb1ad4849e99d123fa9a0cb4cd3e2",
+    "docs/release-s8-handover.md": "3581ce699cf84c00b49a396823807a92990193da876f4aee23753a19a53c369d",
+    "docs/issue-03-session-08-cr02.md": "5385ae47b910635f1f651885ce8f4fd504a70869b4ddedc049f035d81db5f5ce",
+    "tests/test_quotation_s6.py": "453489bc259e68a455e82cfaba2907b0b7d2304b44002e6e96484f8a37f3fcb1",
+    "tests/test_quotation_s7.py": "cb97a5a21f8252f6d13079e91ca337db0b7a54f704e019ddf7d8e7ddb7ee9054",
+    "tests/test_quotation_s8.py": "4929e1fe8160f991d9ca2be80f4788a97d4a7838c9f492a3623d944b7075a207",
+    "tests/verify_r02_baseline.py": "541416a6489f282a03c7ab6c1068651510f731c52bf83904e3edcf9618489f63"
   },
   "report_path": "runs/quotation-02/WF-QUOTATION02-S8-CR02-002/workflow-report.json",
   "report_sha256": "7c840cef641fff0f3a304a477f45332454a431f0a15db5b66b3ea28de2296579",
@@ -20,12 +38,16 @@
   ],
   "accepted_criteria": [
     "HP-AC01",
-    "HP-AC02 (Q01, Q03)",
-    "HP-AC04 (E01)"
+    "HP-AC03..HP-AC07 (under HP-V2)",
+    "HP-AC08 (CR-02 HP-V2 shipping rule)",
+    "HP-AC09 (technical handover)"
   ],
   "open_criteria": [
     "Final customer acceptance by instructor in live review (pending_customer_acceptance)"
   ],
-  "rationale": "Approved CR-02 (HP-V2) release v1.1.0-hp-v2 (0779e77) delivered by WF-QUOTATION02-S8-CR02-002 on F-NEW (58e55bb). Verified Q01-Q14 under HP-V2 (specifically Q06=45000, Q10=40000, Q11=40250, Q12=17375), unchanged discounts/ROUND_HALF_UP, all E01-E10 rejections, dynamic HP-V2 Web UI & JSON export parity, fresh checkout without Factory, and untouched Nordwerk 84d5baf. External customer acceptance remains pending_customer_acceptance.",
+  "rationale": "Explicitly reviewed and approved final HP-V2 release commit 2427af7910c2a90605fcab12cb92f18921b87bf4 (superseding initial agent-delivery approval on 0779e77). Audited all post-agent commits (b3055a5 test alignment, 9608e90/e6069f1 EUR Web UI formatting, c924d63 HP-BOX x 160 edge case, and 2427af7 export-only calculation_note invariant + human-authored test provenance + full GitHub links). Verified 16/16 product tests (112 subtests) pass on 2427af7 with zero Factory/LLM dependency and untouched Nordwerk 84d5baf. External customer acceptance remains pending_customer_acceptance.",
+  "review_duration_minutes": 9.0,
+  "rework_duration_minutes": 6.0,
+  "effort_measurement_basis": "measured_timer",
   "identity_assurance": "self_declared_course_review"
 }

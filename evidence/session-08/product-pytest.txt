@@ -33,4 +33,4 @@ collecting ... collected 16 items
 ..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation 
 ..\client-02-quotation\tests\test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation PASSED [100%]
 
-=================== 16 passed, 112 subtests passed in 0.93s ===================
+=================== 16 passed, 112 subtests passed in 1.08s ===================

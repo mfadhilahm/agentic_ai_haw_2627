@@ -11,7 +11,7 @@
   "product_input_commit": "932a3e7acbfc9f00b7b3531a6fde04e375987c5f",
   "product_worktree_state": "committed_after_review",
   "product_output_commit": "uncommitted_worktree",
-  "subsequent_product_commit": "0779e773e2cbc64fcaa152e6938dffe6ef2669ca",
+  "subsequent_product_commit": "2427af7910c2a90605fcab12cb92f18921b87bf4",
   "workflow_ids": [
     "WF-QUOTATION02-S8-CR02-002"
   ],
@@ -49,5 +49,6 @@
     "reasoning": false,
     "json_mode": true,
     "min_output_tokens": 1024
-  }
+  },
+  "final_release_commit": "2427af7910c2a90605fcab12cb92f18921b87bf4"
 }

@@ -7,8 +7,8 @@
 - **Live GitHub Issues Tracking Session 7 (`HP-S7-001`):**
   - Customer Product Repository Issue #2: [`minhnyn/client-02-quotation#2`](https://github.com/minhnyn/client-02-quotation/issues/2)
   - Software Factory Repository Issue #5: [`mfadhilahm/agentic_ai_haw_2627#5`](https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/5)
-  - Versioned Issue Specification: [`../client-02-quotation/docs/issue-02-session-07.md`](../../client-02-quotation/docs/issue-02-session-07.md)
-  - Human UI, JSON Export & Fresh-Checkout Review Protocol: [`../client-02-quotation/docs/ui-export-review-s7.md`](../../client-02-quotation/docs/ui-export-review-s7.md)
+  - Versioned Issue Specification: [`client-02-quotation/docs/issue-02-session-07.md`](https://github.com/minhnyn/client-02-quotation/blob/5c71731773f218a9cb1ad7d38368117bd2cd49ed/docs/issue-02-session-07.md)
+  - Human UI, JSON Export & Fresh-Checkout Review Protocol: [`client-02-quotation/docs/ui-export-review-s7.md`](https://github.com/minhnyn/client-02-quotation/blob/5c71731773f218a9cb1ad7d38368117bd2cd49ed/docs/ui-export-review-s7.md)
 - **Session:** Termin 7 (`2026-11-23`)
 - **Team Members (Accountable Humans, Team Size = 6):**
   - `yaw` – Commission Lead, Cost Accounting & `R-02` Experiment / T8 Hypothesis Lead
@@ -94,7 +94,7 @@ All three improvement points from the Session 6 feedback were implemented and ve
 
 ### 2.2 Complete Business & Validation Test Matrix (`B1`–`B3`, `HP-AC03`, `HP-AC04`)
 
-All tests in `../client-02-quotation/tests/test_quotation_s7.py` load the unchanged customer fixture [`data/HansePack_Referenzfaelle.json`](../../client-02-quotation/data/HansePack_Referenzfaelle.json) (`SHA-256: 7deb994e...`) directly:
+All tests in [`client-02-quotation/tests/test_quotation_s7.py`](https://github.com/minhnyn/client-02-quotation/blob/5c71731773f218a9cb1ad7d38368117bd2cd49ed/tests/test_quotation_s7.py) load the unchanged customer fixture [`data/HansePack_Referenzfaelle.json`](https://github.com/minhnyn/client-02-quotation/blob/5c71731773f218a9cb1ad7d38368117bd2cd49ed/data/HansePack_Referenzfaelle.json) (`SHA-256: 7deb994e...`) directly:
 
 | Test Family | Cases Covered | Key Business & Boundary Rules Verified | Result |
 |---|---|---|---|
@@ -105,7 +105,7 @@ All tests in `../client-02-quotation/tests/test_quotation_s7.py` load the unchan
 | **Web UI & JSON Export Consistency (`B4`, `B5`, `HP-AC05`, `HP-AC06`)** | `POST /api/quotation`, `POST /api/quotation/export`, `export_quotation_dict` | Required integer-cent fields, `currency: "EUR"`, `rule_version: "HP-V1"`, and `course_notice` present; exported JSON matches displayed calculation 100%; invalid inputs reach Python via `POST /api/quotation` and return HTTP `400`. | **Passed** |
 
 ### 2.3 Human Web UI, JSON Export & Fresh-Checkout Review (`B4`–`B6`, `D1`)
-Documented in full in [`../client-02-quotation/docs/ui-export-review-s7.md`](../../client-02-quotation/docs/ui-export-review-s7.md):
+Documented in full in [`client-02-quotation/docs/ui-export-review-s7.md`](https://github.com/minhnyn/client-02-quotation/blob/5c71731773f218a9cb1ad7d38368117bd2cd49ed/docs/ui-export-review-s7.md):
 - **Multi-Line UI & Export Check (`Q12`, reviewed by `saad` & `felix`):** Entered `HP-BOX × 50` and `HP-TAPE × 10` in the browser UI (`http://127.0.0.1:8000/`), verified visible notice `"Net amounts – course project, not a binding quotation"`, verified displayed values (`goods_net_cents = 15875`, `shipping_cents = 1200`, `total_cents = 17075`), downloaded `hansepack-quotation.json`, and confirmed 100% field-by-field parity.
 - **Invalid Input UI Check (`E01`, `E03`, reviewed by `felix` & `mirko`):** Entered quantity `0` (`E01`) and duplicate SKU `HP-BOX` (`E03`) in the web form; confirmed the request reaches Python `calculate_quotation()`, raises `QuotationValidationError`, displays a clear error banner in the UI, and produces no valid quotation.
 - **Fresh Checkout Verification (`B6`):** Started `python app.py`, `python main.py`, and `python -m pytest tests/test_quotation_s7.py -q` from a clean checkout without the Factory or any LLM.
