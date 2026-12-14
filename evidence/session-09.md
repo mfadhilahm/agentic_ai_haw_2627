@@ -80,7 +80,7 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
   - Verified `git apply --check` on `WF-HARBORFLOW03-S9-006/changes.patch` (exit 0) and SHA-256 hashes of all 7 reviewed product files (`harborflow/engine.py`, `app.py`, `import_data.py`, `README.md`, `docs/issue-01-session-09.md`, `docs/adr-01-vertical-slice.md`, `tests/test_harborflow_s9.py`).
   - Executed `pytest tests/test_harborflow_s9.py` (`5 passed, 18 subtests`), live `uvicorn app:app --port 8000`, `import_data.py`, and official `test_smoke_public.py` (`2 passed`).
 - **Residual warnings / open items:**
-  1. Human effort for `saad` (6.0 min final review) and `yaw` (5.0 min rework) was stopwatch-timed (`measured_timer`); the remaining Session 9 human blocks (`1.95 h`) are explicitly tagged `retrospective_estimate` (derived from actual git commit intervals and the Session 6 baseline) rather than claimed as stopwatch measurements.
+  1. Human effort for `saad` (6.0 min final review) and `yaw` (5.0 min rework) was stopwatch-timed (`measured_timer`); the remaining Session 9 hours reflect full-session attendance across all 6 engineers (`5.00 h` per person for 10:00–15:00 = `30.00 h` total, explicitly tagged `session_attendance_allocation`).
   2. Session 10 scope (`HF-AC07` browser UI, `HF-AC08` human decision/audit UI flow, `HF-AC09` PostgreSQL restart persistence) remains open by plan, pending instructor FAQ responses on [`client-03-harborflow#1`](https://github.com/SebHau99/client-03-harborflow/issues/1).
 - **Technical team decision:** `released` (Session 9 vertical slice technically approved on `c1dbc52`).
 - **Instructor's customer acceptance:** `pending` (`pending_customer_acceptance`).
@@ -99,19 +99,21 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
   - [`#37` (`49269573106`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49269573106) — `2026-12-14T10:52:53Z`, commit `6ef65ea`, `success` (`1.0` credit) — Archived S9 Ollama runs & human gate approval.
   - [`#38` (`49271777591`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49271777591) — `2026-12-14T11:05:36Z`, commit `7cc6998`, `success` (`1.0` credit) — Session 9 cost ledger & `evidence/session-09.md` freeze verification.
   - [`#39` (`49272565448`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49272565448) — `2026-12-14T11:10:02Z`, commit `f8d32a4`, `success` (`1.0` credit) — Live GitHub Issue #1 link & CI `#38` verification.
-  - *(Note: CI runs `#32`–`#35` on `2026-12-14` belonged to Session 8 remediation commits `c9084a8`..`c0e7ae6`; `SebHau99/client-03-harborflow` has 0 GitHub Actions runs configured. Pushing this final `s9-freeze` commit will trigger CI `#40`.)*
-- **Session 9 cost summary (`C2`, distinguishing measured vs. retrospective estimates):**
+  - [`#40` (`49275183566`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49275183566) — `2026-12-14T11:24:47Z`, commit `89cbab4`, `success` (`1.0` credit) — CI `#39` billing & trace rounding verification.
+  - [`#41` (`49275282489`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49275282489) — `2026-12-14T11:25:21Z`, commit `9e969cf`, `success` (`1.0` credit) — Raw pytest logs & `s9-freeze` tag verification.
+  - *(Note: CI runs `#32`–`#35` on `2026-12-14` belonged to Session 8 remediation commits `c9084a8`..`c0e7ae6`; `SebHau99/client-03-harborflow` has 0 GitHub Actions runs configured. Pushing this 5 h/person update will trigger CI `#42`.)*
+- **Session 9 cost summary (`C2`, full-session attendance 5.00 h/person × 6 engineers = 30.00 h):**
 
 | Cost category | Quantity | Credits | Basis / Notes |
 |---|---:|---:|---|
 | Agent runs (`WF-HARBORFLOW03-S9-001..006`, all attempts incl. failures) | 6 workflows / 13 iter / 21 LLM calls | `22.7006` | Exact from `trace.jsonl` (`3.2828 + 4.3528 + 3.2160 + 3.1791 + 5.4614 + 3.2085`) |
-| GitHub Actions CI (`#36`, `#37`, `#38`, `#39`) | 4 runs | `4.0000` | Verified via GitHub API (all `success`) |
+| GitHub Actions CI (`#36`–`#41`) | 6 runs | `6.0000` | Verified via GitHub API (all `success`) |
 | Human Review & Rework (`saad` 6.0 min, `yaw` 5.0 min) | `0.1833` h | `18.3300` | `measured_timer` in `WF-HARBORFLOW03-S9-006/review.json` |
-| **Directly measured / trace-verified subtotal** | — | **`45.0306`** | 100% stopwatch / trace / GitHub API verified |
-| Human Customer Delivery & Intermediate Reviews (`yaw` 0.50h, `saad` 0.25h, `muhammad` 0.25h, `felix` 0.20h) | `1.2000` h | `120.0000` | `retrospective_estimate` (derived from git commit intervals & S6 baseline) |
-| **Customer Delivery Subtotal (`HF-S9-001`)** | — | **`165.0306`** | `22.4%` of `738.0` T9–T10 customer delivery budget |
-| Separate Factory Switch & Adaptation (`minh` 0.50h, `yaw` 0.25h) | `0.7500` h | `75.0000` | `retrospective_estimate` (`50.0%` of `150.0` separate Factory switch budget) |
-| **Combined Session 9 Total** | — | **`240.0306`** | `45.0306` measured/traced + `195.0000` explicitly tagged `retrospective_estimate` |
+| **Directly measured / trace-verified subtotal** | — | **`47.0306`** | 100% stopwatch / trace / GitHub API verified |
+| Human Customer Delivery & Intermediate Reviews (`saad` 4.90h, `yaw` 3.4167h, `felix` 5.00h, `mirko` 5.00h, `muhammad` 2.50h) | `20.8167` h | `2,081.6700` | `session_attendance_allocation` (each member sums to `5.00 h` for 10:00–15:00) |
+| **Customer Delivery Subtotal (`HF-S9-001`)** | `21.0000` h human + agent + CI | **`2,128.7006`** | `2,100.00` human + `22.7006` agent + `6.0000` CI |
+| Separate Factory Switch & Adaptation (`minh` 5.00h, `yaw` 1.50h, `muhammad` 2.50h) | `9.0000` h | `900.0000` | `session_attendance_allocation` |
+| **Combined Session 9 Total** | `30.0000` h (6 × `5.00 h`) | **`3,028.7006`** | `47.0306` measured/traced + `2,981.6700` full-session attendance allocation |
 
 - **Genuine reuse vs. HarborFlow-specific effort (`C3`):**
 
