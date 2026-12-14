@@ -11,6 +11,7 @@ def get_chat_model(
     *,
     reasoning: bool | None = None,
     json_mode: bool = False,
+    json_schema: dict[str, Any] | None = None,
     max_output_tokens: int | None = None,
 ) -> Any:
     """Return the configured LangChain chat-model abstraction.
@@ -36,7 +37,7 @@ def get_chat_model(
             client_kwargs={"timeout": settings.llm_timeout_seconds},
             num_predict=token_limit,
             reasoning=effective_reasoning,
-            format="json" if json_mode else None,
+            format=json_schema if json_schema is not None else ("json" if json_mode else None),
         )
 
     if settings.llm_provider == "openai_compatible":

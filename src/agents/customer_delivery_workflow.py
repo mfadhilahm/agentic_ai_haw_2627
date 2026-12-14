@@ -1206,6 +1206,7 @@ def _invoke_llm(
     human_text: str,
     *,
     min_output_tokens: int = 1024,
+    json_schema: dict[str, Any] | None = None,
 ) -> tuple[str | None, tuple[int | None, int | None], str | None]:
     try:
         if llm is not None:
@@ -1220,7 +1221,10 @@ def _invoke_llm(
                 }
             )
             model = get_chat_model(
-                effective_settings, reasoning=False, json_mode=True
+                effective_settings,
+                reasoning=False,
+                json_mode=True,
+                json_schema=json_schema,
             )
         response = model.invoke(
             [SystemMessage(content=system_text), HumanMessage(content=human_text)]
@@ -2105,8 +2109,26 @@ def run_customer_delivery_workflow(
         if feedback:
             human_text += f"\nPrevious QA/Validation Failure Feedback to Fix:\n{feedback}\n"
 
+        impl_json_schema = (
+            {
+                "type": "object",
+                "properties": {
+                    **{k: {"type": "string"} for k in expected_keys},
+                    "summary": {"type": "string"},
+                },
+                "required": [*expected_keys, "summary"],
+                "additionalProperties": False,
+            }
+            if is_python_quotation and expected_keys
+            else None
+        )
+
         text, usage, llm_error = _invoke_llm(
-            implementation_llm, system_text, human_text, min_output_tokens=1024
+            implementation_llm,
+            system_text,
+            human_text,
+            min_output_tokens=1024,
+            json_schema=impl_json_schema,
         )
         in_tok, out_tok = usage
         calls = 0 if llm_error and implementation_llm is None else 1
