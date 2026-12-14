@@ -1,0 +1,38 @@
+{
+  "task_id": "HP-S8-CR02",
+  "project_id": "quotation-02",
+  "workflow_id": "CR-02-FBASE-001",
+  "decision": "approved",
+  "reviewer": "yaw",
+  "decided_at_utc": "2026-12-14T10:04:11.290684+00:00",
+  "tested_source_commit": "uncommitted_worktree",
+  "product_input_commit": "932a3e7acbfc9f00b7b3531a6fde04e375987c5f",
+  "product_worktree_state": "uncommitted_worktree",
+  "subsequent_product_commit": null,
+  "agent_delivery_commit": null,
+  "final_release_commit": null,
+  "post_agent_commits_reviewed": [],
+  "reviewed_artifact_hashes": {
+    "quotation/calculator.py": "937a3fc8085ff6e21e51e1f0f1cd5a5fcb473b9f951320a450706a3757e769c8"
+  },
+  "report_path": "runs/quotation-02/CR-02-FBASE-001/workflow-report.json",
+  "report_sha256": "1d18798bc8b313e815aa2f4b78e293dde3123d972ea17cb7bf990bb441dc194f",
+  "test_evidence_paths": [
+    "runs/quotation-02/CR-02-FBASE-001/trace.jsonl",
+    "runs/quotation-02/CR-02-FBASE-001/manifest.json"
+  ],
+  "accepted_criteria": [
+    "HP-AC01",
+    "HP-AC03..HP-AC07 (under HP-V2)",
+    "HP-AC08 (CR-02 HP-V2 shipping rule)",
+    "HP-AC09 (technical handover)"
+  ],
+  "open_criteria": [
+    "Final customer acceptance by instructor in live review (pending_customer_acceptance)"
+  ],
+  "rationale": "Controlled multi-task ablation baseline (CR-02-FBASE-001, AST delta disabled, all 15 keys prompted) on isolated clone of 932a3e7: pre-run RED (exit_code=1), post-run GREEN (tests/test_quotation_s8.py), imp_output_tokens=339, imp_duration=7.4963s, total_credits=3.2443, git apply --check passed. Not merged.",
+  "review_duration_minutes": 2.5,
+  "rework_duration_minutes": 0.0,
+  "effort_measurement_basis": "measured_timer",
+  "identity_assurance": "self_declared_course_review"
+}

@@ -1,0 +1,101 @@
+workflow_id: R-02-FNEW-005
+base_commit: 5c71731773f218a9cb1ad7d38368117bd2cd49ed
+test_target: tests/verify_r02_baseline.py
+pre_run_exit_code: 1
+
+,
+                    f"calculation_note leaked into calculate_quotation() for {case_id}; must be export-only",
+                )
+                # Exported JSON MUST contain calculation_note with the exact fixed text
+>               self.assertEqual(
+                    exp_res.get("calculation_note"),
+                    EXPECTED_CALCULATION_NOTE,
+                    f"Missing or wrong calculation_note in exported JSON for {case_id}",
+                )
+E               AssertionError: None != 'Net amounts; shipping shown separately.' : Missing or wrong calculation_note in exported JSON for Q03
+
+tests\verify_r02_baseline.py:78: AssertionError
+_ TestR02BaselineVerification.test_07_r02_exported_json_contains_calculation_note_and_preserves_display (r02_case='Q12') _
+
+self = <verify_r02_baseline.TestR02BaselineVerification testMethod=test_07_r02_exported_json_contains_calculation_note_and_preserves_display>
+
+    def test_07_r02_exported_json_contains_calculation_note_and_preserves_display(
+        self,
+    ) -> None:
+        """C1, C3, L7.4, L8.3: Exported JSON MUST contain calculation_note; calculation/display API MUST NOT.
+    
+        Interface invariant:
+        - `calculate_quotation(items)` and `POST /api/quotation` omit `calculation_note`.
+        - `export_quotation_dict(items)`, `export_quotation_json(items)`, and `POST /api/quotation/export`
+          include `"calculation_note": EXPECTED_CALCULATION_NOTE` as the ONLY additional top-level key.
+        - Unmodified Q-BASE baseline -> RED (AssertionError: None != EXPECTED_CALCULATION_NOTE).
+        - Valid R-02 output -> GREEN (export-only field present; display, monetary values, and errors preserved).
+        """
+        client = TestClient(app)
+        for case_id in ("Q01", "Q03", "Q12", "Q14"):
+            with self.subTest(r02_case=case_id):
+                items = self.valid_cases[case_id]["input"]["items"]
+                calc_res = calculate_quotation(items)
+                exp_res = export_quotation_dict(items)
+                exp_json = json.loads(export_quotation_json(items))
+    
+                # Interface invariant: normal calculation API MUST NOT expose export-only calculation_note
+                self.assertNotIn(
+                    "calculation_note",
+                    calc_res,
+                    f"calculation_note leaked into calculate_quotation() for {case_id}; must be export-only",
+                )
+                # Exported JSON MUST contain calculation_note with the exact fixed text
+>               self.assertEqual(
+                    exp_res.get("calculation_note"),
+                    EXPECTED_CALCULATION_NOTE,
+                    f"Missing or wrong calculation_note in exported JSON for {case_id}",
+                )
+E               AssertionError: None != 'Net amounts; shipping shown separately.' : Missing or wrong calculation_note in exported JSON for Q12
+
+tests\verify_r02_baseline.py:78: AssertionError
+_ TestR02BaselineVerification.test_07_r02_exported_json_contains_calculation_note_and_preserves_display (r02_case='Q14') _
+
+self = <verify_r02_baseline.TestR02BaselineVerification testMethod=test_07_r02_exported_json_contains_calculation_note_and_preserves_display>
+
+    def test_07_r02_exported_json_contains_calculation_note_and_preserves_display(
+        self,
+    ) -> None:
+        """C1, C3, L7.4, L8.3: Exported JSON MUST contain calculation_note; calculation/display API MUST NOT.
+    
+        Interface invariant:
+        - `calculate_quotation(items)` and `POST /api/quotation` omit `calculation_note`.
+        - `export_quotation_dict(items)`, `export_quotation_json(items)`, and `POST /api/quotation/export`
+          include `"calculation_note": EXPECTED_CALCULATION_NOTE` as the ONLY additional top-level key.
+        - Unmodified Q-BASE baseline -> RED (AssertionError: None != EXPECTED_CALCULATION_NOTE).
+        - Valid R-02 output -> GREEN (export-only field present; display, monetary values, and errors preserved).
+        """
+        client = TestClient(app)
+        for case_id in ("Q01", "Q03", "Q12", "Q14"):
+            with self.subTest(r02_case=case_id):
+                items = self.valid_cases[case_id]["input"]["items"]
+                calc_res = calculate_quotation(items)
+                exp_res = export_quotation_dict(items)
+                exp_json = json.loads(export_quotation_json(items))
+    
+                # Interface invariant: normal calculation API MUST NOT expose export-only calculation_note
+                self.assertNotIn(
+                    "calculation_note",
+                    calc_res,
+                    f"calculation_note leaked into calculate_quotation() for {case_id}; must be export-only",
+                )
+                # Exported JSON MUST contain calculation_note with the exact fixed text
+>               self.assertEqual(
+                    exp_res.get("calculation_note"),
+                    EXPECTED_CALCULATION_NOTE,
+                    f"Missing or wrong calculation_note in exported JSON for {case_id}",
+                )
+E               AssertionError: None != 'Net amounts; shipping shown separately.' : Missing or wrong calculation_note in exported JSON for Q14
+
+tests\verify_r02_baseline.py:78: AssertionError
+=========================== short test summary info ===========================
+SUBFAILED(r02_case='Q01') tests/verify_r02_baseline.py::TestR02BaselineVerification::test_07_r02_exported_json_contains_calculation_note_and_preserves_display
+SUBFAILED(r02_case='Q03') tests/verify_r02_baseline.py::TestR02BaselineVerification::test_07_r02_exported_json_contains_calculation_note_and_preserves_display
+SUBFAILED(r02_case='Q12') tests/verify_r02_baseline.py::TestR02BaselineVerification::test_07_r02_exported_json_contains_calculation_note_and_preserves_display
+SUBFAILED(r02_case='Q14') tests/verify_r02_baseline.py::TestR02BaselineVerification::test_07_r02_exported_json_contains_calculation_note_and_preserves_display
+4 failed, 13 passed, 112 subtests passed in 0.57s

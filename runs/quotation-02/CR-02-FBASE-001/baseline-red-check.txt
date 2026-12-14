@@ -1,0 +1,81 @@
+workflow_id: CR-02-FBASE-001
+base_commit: 932a3e7acbfc9f00b7b3531a6fde04e375987c5f
+test_target: tests/test_quotation_s8.py
+pre_run_exit_code: 1
+
+ms})
+                resp_export = self.client.post("/api/quotation/export", json={"items": items})
+                self.assertEqual(resp_display.status_code, 200)
+                self.assertEqual(resp_export.status_code, 200)
+                self.assertIn(
+                    "hansepack-quotation.json",
+                    resp_export.headers.get("content-disposition", ""),
+                )
+    
+                downloaded_json = json.loads(resp_export.content.decode("utf-8"))
+                display_json = resp_display.json()
+                self.assertEqual(downloaded_json, export_dict)
+                self.assertEqual(display_json, calc_direct)
+                self.assertEqual(downloaded_json["rule_version"], "HP-V2")
+                self.assertNotIn("calculation_note", downloaded_json)
+                for top_key in (
+                    "currency",
+                    "rule_version",
+                    "course_notice",
+                    "lines",
+                    "goods_net_cents",
+                    "shipping_cents",
+                    "total_cents",
+                ):
+                    self.assertEqual(downloaded_json[top_key], display_json[top_key])
+                self.assertIsInstance(downloaded_json["goods_net_cents"], int)
+                self.assertIsInstance(downloaded_json["shipping_cents"], int)
+                self.assertIsInstance(downloaded_json["total_cents"], int)
+    
+        # Standalone CLI check on Q10 (40000 -> free shipping under HP-V2) and Q11 (38750 -> 1500 shipping)
+        proc_q10 = subprocess.run(
+            [sys.executable, "main.py", "--sku", "HP-FILM", "--quantity", "32"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_q10.returncode, 0, msg=proc_q10.stderr)
+        cli_q10 = json.loads(proc_q10.stdout)
+>       self.assertEqual(cli_q10["rule_version"], "HP-V2")
+E       AssertionError: 'HP-V1' != 'HP-V2'
+E       - HP-V1
+E       ?     ^
+E       + HP-V2
+E       ?     ^
+
+tests\test_quotation_s8.py:330: AssertionError
+---------------------------- Captured stdout call -----------------------------
+uuuuuuuu
+=========================== short test summary info ===========================
+SUBFAILED(case_id='Q01') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q02') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q03') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q04') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q05') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q06') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q07') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q08') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q09') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q10') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q11') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q12') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q13') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+SUBFAILED(case_id='Q14') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+FAILED tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_03_all_valid_cases_q01_to_q14_shipping_and_totals_hp_v2
+FAILED tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_05_web_ui_displays_hp_v2_notice_and_validates_in_python_backend
+SUBFAILED(export_case='Q01') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation
+SUBFAILED(export_case='Q03') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation
+SUBFAILED(export_case='Q06') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation
+SUBFAILED(export_case='Q08') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation
+SUBFAILED(export_case='Q10') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation
+SUBFAILED(export_case='Q11') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation
+SUBFAILED(export_case='Q12') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation
+SUBFAILED(export_case='Q14') tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation
+FAILED tests/test_quotation_s8.py::TestHansePackSession08CR02Suite::test_06_json_export_and_cli_match_hp_v2_display_and_calculation
+25 failed, 3 passed, 24 subtests passed in 0.62s

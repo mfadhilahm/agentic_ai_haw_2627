@@ -1,0 +1,35 @@
+{
+  "task_id": "R-02",
+  "project_id": "quotation-02",
+  "workflow_id": "R-02-FNEW-005",
+  "decision": "approved",
+  "reviewer": "yaw",
+  "decided_at_utc": "2026-12-14T10:04:11.287083+00:00",
+  "tested_source_commit": "uncommitted_worktree",
+  "product_input_commit": "5c71731773f218a9cb1ad7d38368117bd2cd49ed",
+  "product_worktree_state": "uncommitted_worktree",
+  "subsequent_product_commit": null,
+  "agent_delivery_commit": null,
+  "final_release_commit": null,
+  "post_agent_commits_reviewed": [],
+  "reviewed_artifact_hashes": {
+    "quotation/calculator.py": "d3e49e7e256e18fa3a828bd4e8f82d934b33a9e18474ead4cd4bc10bec10babd"
+  },
+  "report_path": "runs/quotation-02/R-02-FNEW-005/workflow-report.json",
+  "report_sha256": "696aa9d787c12868136994b9734c260b2d36b10c4255f0b4ae455685dedaa9fd",
+  "test_evidence_paths": [
+    "runs/quotation-02/R-02-FNEW-005/trace.jsonl",
+    "runs/quotation-02/R-02-FNEW-005/manifest.json"
+  ],
+  "accepted_criteria": [
+    "R-02 (isolated experiment on HP-V1 Q-BASE)"
+  ],
+  "open_criteria": [
+    "Final customer acceptance by instructor in live review (pending_customer_acceptance)"
+  ],
+  "rationale": "Verified R-02-FNEW-005 on isolated HP-V1 Q-BASE (5c71731) with sharpened human-prepared verify_r02_baseline.py: pre-run RED (exit_code=1), post-run GREEN (13/13 tests, 116 subtests), confirmed export-only interface invariant (calculation_note absent from calculate_quotation & /api/quotation, present ONLY in exported JSON with key diff {'calculation_note'}), git apply --check passed. Not merged.",
+  "review_duration_minutes": 3.0,
+  "rework_duration_minutes": 0.0,
+  "effort_measurement_basis": "measured_timer",
+  "identity_assurance": "self_declared_course_review"
+}

@@ -1,0 +1,53 @@
+{
+  "company": "HAW Agentic Software Factory",
+  "session": 8,
+  "project_id": "quotation-02",
+  "customer_task_id": "HP-S8-CR02",
+  "team_size": 6,
+  "factory_commit": "f8079e6b69d237e53c08037383c1e1a2708321e3",
+  "factory_commit_clean": true,
+  "factory_dirty_files": [],
+  "workflow_code_sha256": "9cfb8d8dcc951f38ce5146d5dfb09ed2ffd36286721d53b573baf90efc5d8fd7",
+  "product_input_commit": "932a3e7acbfc9f00b7b3531a6fde04e375987c5f",
+  "product_worktree_state": "uncommitted_worktree",
+  "product_output_commit": "uncommitted_worktree",
+  "subsequent_product_commit": null,
+  "workflow_ids": [
+    "CR-02-FBASE-001"
+  ],
+  "run_ids": [
+    "654058b8-8988-4466-89c3-7ece63ebe34c",
+    "039a492b-52ba-4bd5-b020-49102e13f78f",
+    "d6cc221a-5491-40a9-94a1-1558b893b709"
+  ],
+  "llm_provider": "ollama",
+  "llm_model": "qwen3:4b",
+  "model_tag_or_digest": "qwen3:4b@359d7dd4bcda",
+  "test_commands": [
+    "python -m pytest -q",
+    "python -m pytest tests/test_quotation_s8.py -q (in C:\\Users\\yawpo\\AppData\\Local\\Temp\\eval_CR-02-FBASE-001__949rvqr\\client-02-quotation)"
+  ],
+  "product_test_passed": true,
+  "iterations_used": 1,
+  "max_correction_loops": 2,
+  "mock_runs_are_separate": false,
+  "review_file": "runs/quotation-02/CR-02-FBASE-001/review.json",
+  "artifact_hashes": {
+    "quotation/calculator.py": "937a3fc8085ff6e21e51e1f0f1cd5a5fcb473b9f951320a450706a3757e769c8"
+  },
+  "issue_and_pr_references": [
+    "https://github.com/minhnyn/client-02-quotation/issues/1",
+    "https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/4",
+    "https://github.com/minhnyn/client-02-quotation/issues/2",
+    "https://github.com/mfadhilahm/agentic_ai_haw_2627/issues/5",
+    "https://github.com/minhnyn/client-02-quotation/blob/932a3e7acbfc9f00b7b3531a6fde04e375987c5f/docs/issue-03-session-08-cr02.md"
+  ],
+  "cost_records": "costs/usage.csv",
+  "total_estimated_agent_credits": 3.2443,
+  "llm_settings": {
+    "temperature": 0.0,
+    "reasoning": false,
+    "json_mode": true,
+    "min_output_tokens": 1024
+  }
+}
