@@ -1,0 +1,8 @@
+{
+  "covered": true,
+  "approved_commit": "c1dbc52646ea8aa27f13af049029b2d1df810fe3",
+  "target_commit": "c1dbc52646ea8aa27f13af049029b2d1df810fe3",
+  "unapproved_commits": [],
+  "reviewed_files_count": 7,
+  "findings": []
+}

@@ -94,10 +94,10 @@ def _create_s9_temp_harborflow_checkout(
         "invalid_events.jsonl",
         "public_expected_HF_V1.json",
     ):
-        shutil.copyfile(
-            S9_DATA_DIR / fixture_name,
-            product_dir / "data" / fixture_name,
-        )
+        raw_bytes = (S9_DATA_DIR / fixture_name).read_bytes()
+        if fixture_name != "harborflow_orders.csv":
+            raw_bytes = raw_bytes.replace(b"\r\n", b"\n")
+        (product_dir / "data" / fixture_name).write_bytes(raw_bytes)
 
     (product_dir / "pytest.ini").write_text(
         "[pytest]\npythonpath = .\ntestpaths = tests\n",

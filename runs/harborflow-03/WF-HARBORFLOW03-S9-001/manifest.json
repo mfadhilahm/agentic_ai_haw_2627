@@ -1,0 +1,51 @@
+{
+  "company": "HAW Agentic Software Factory",
+  "session": 9,
+  "project_id": "harborflow-03",
+  "customer_task_id": "HF-S9-001",
+  "team_size": 6,
+  "factory_commit": "17a6e235a4255b9950411e608d9a49d2bfb5bd43",
+  "factory_commit_clean": true,
+  "factory_dirty_files": [],
+  "workflow_code_sha256": "b920e841b5358e9e0b016a4767cb66e841446d9aaa1aeb39e79e48aead1a11f0",
+  "product_input_commit": "3fb1679aab2148a2d212431a20b5898bf3393d76",
+  "product_worktree_state": "uncommitted_worktree (rejected_not_committed)",
+  "product_output_commit": "3fb1679aab2148a2d212431a20b5898bf3393d76",
+  "subsequent_product_commit": null,
+  "workflow_ids": [
+    "WF-HARBORFLOW03-S9-001"
+  ],
+  "run_ids": [
+    "00189360-919a-4a9e-aa25-21ef07e404d9",
+    "9a9f3b77-1c32-4e4e-a26d-05f939d054eb",
+    "65a0df19-3e0c-4bf0-8099-c56156e1e111",
+    "db0f9bc0-a8aa-42b4-b6af-14ffc834491d",
+    "9d65e765-fdc7-4dbf-8797-2d75fc5f14fd"
+  ],
+  "llm_provider": "ollama",
+  "llm_model": "qwen3:4b",
+  "model_tag_or_digest": "qwen3:4b@359d7dd4bcda",
+  "test_commands": [
+    "python -m pytest -q",
+    "python -m pytest tests/test_harborflow_s9.py -q (in ..\\client-03-harborflow)"
+  ],
+  "product_test_passed": false,
+  "iterations_used": 2,
+  "max_correction_loops": 2,
+  "mock_runs_are_separate": false,
+  "review_file": "runs/harborflow-03/WF-HARBORFLOW03-S9-001/review.json",
+  "artifact_hashes": {},
+  "issue_and_pr_references": [
+    "https://github.com/minhnyn/client-03-harborflow/issues/1",
+    "https://github.com/minhnyn/client-03-harborflow/blob/3fb1679aab2148a2d212431a20b5898bf3393d76/docs/issue-01-session-09.md",
+    "https://github.com/minhnyn/client-03-harborflow/blob/3fb1679aab2148a2d212431a20b5898bf3393d76/docs/adr-01-vertical-slice.md"
+  ],
+  "cost_records": "costs/usage.csv",
+  "total_estimated_agent_credits": 3.2828,
+  "llm_settings": {
+    "temperature": 0.0,
+    "reasoning": false,
+    "json_mode": true,
+    "min_output_tokens": 1024
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "company": "HAW Agentic Software Factory",
+  "session": 9,
+  "project_id": "harborflow-03",
+  "customer_task_id": "HF-S9-001",
+  "team_size": 6,
+  "factory_commit": "1562d068e37c4c393d5592abeb3c1be86675b148",
+  "factory_commit_clean": true,
+  "factory_dirty_files": [],
+  "workflow_code_sha256": "7d3f5856bf0db37d28c25eae3084b23e9b66c63cb94a81a4846033511707b485",
+  "product_input_commit": "3fb1679aab2148a2d212431a20b5898bf3393d76",
+  "product_worktree_state": "uncommitted_worktree (rejected_not_committed)",
+  "product_output_commit": "uncommitted_worktree",
+  "subsequent_product_commit": null,
+  "workflow_ids": [
+    "WF-HARBORFLOW03-S9-005"
+  ],
+  "run_ids": [
+    "e90214e5-0730-4965-a27c-f358caec42d9",
+    "57be8701-f3b7-452b-ac0e-960adf681fb4",
+    "3a2a115c-f566-4c82-8d94-8692286a4903",
+    "45f1f5c5-3801-4bae-9384-3413c49b7459",
+    "c345d402-a587-43a5-8649-ea99bd65f6bf"
+  ],
+  "llm_provider": "ollama",
+  "llm_model": "qwen3:4b",
+  "model_tag_or_digest": "qwen3:4b@359d7dd4bcda",
+  "test_commands": [
+    "python -m pytest -q",
+    "python -m pytest tests/test_harborflow_s9.py -q (in ..\\client-03-harborflow)"
+  ],
+  "product_test_passed": false,
+  "iterations_used": 2,
+  "max_correction_loops": 2,
+  "mock_runs_are_separate": false,
+  "review_file": "runs/harborflow-03/WF-HARBORFLOW03-S9-005/review.json",
+  "artifact_hashes": {
+    "harborflow/engine.py": "50fb7b86c1d7c5b84bf1120e40b65f2d285549d1c18dc3c96af5f5627dc85e57"
+  },
+  "issue_and_pr_references": [
+    "https://github.com/SebHau99/client-03-harborflow/issues/1",
+    "https://github.com/SebHau99/client-03-harborflow/blob/3fb1679aab2148a2d212431a20b5898bf3393d76/docs/issue-01-session-09.md",
+    "https://github.com/SebHau99/client-03-harborflow/blob/3fb1679aab2148a2d212431a20b5898bf3393d76/docs/adr-01-vertical-slice.md"
+  ],
+  "cost_records": "costs/usage.csv",
+  "total_estimated_agent_credits": 5.4614,
+  "llm_settings": {
+    "temperature": 0.0,
+    "reasoning": false,
+    "json_mode": true,
+    "min_output_tokens": 1024
+  }
+}

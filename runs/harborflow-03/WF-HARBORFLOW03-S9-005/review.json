@@ -1,0 +1,38 @@
+{
+  "task_id": "HF-S9-001",
+  "project_id": "harborflow-03",
+  "workflow_id": "WF-HARBORFLOW03-S9-005",
+  "decision": "changes_requested",
+  "reviewer": "felix",
+  "decided_at_utc": "2026-12-14T10:47:03.437708+00:00",
+  "tested_source_commit": "uncommitted_worktree",
+  "product_input_commit": "3fb1679aab2148a2d212431a20b5898bf3393d76",
+  "product_worktree_state": "uncommitted_worktree (rejected_not_committed)",
+  "subsequent_product_commit": null,
+  "agent_delivery_commit": null,
+  "final_release_commit": null,
+  "post_agent_commits_reviewed": [],
+  "reviewed_artifact_hashes": {
+    "harborflow/engine.py": "50fb7b86c1d7c5b84bf1120e40b65f2d285549d1c18dc3c96af5f5627dc85e57"
+  },
+  "report_path": "runs/harborflow-03/WF-HARBORFLOW03-S9-005/workflow-report.json",
+  "report_sha256": "ed1f11b57405fb0c7b4fa53039bb303aa3d5013ec4d7f69770f6039a727bdc7c",
+  "test_evidence_paths": [
+    "runs/harborflow-03/WF-HARBORFLOW03-S9-005/trace.jsonl",
+    "runs/harborflow-03/WF-HARBORFLOW03-S9-005/manifest.json"
+  ],
+  "accepted_criteria": [],
+  "open_criteria": [
+    "HF-AC01",
+    "HF-AC02",
+    "HF-AC03",
+    "HF-AC04",
+    "HF-AC05",
+    "HF-AC06"
+  ],
+  "rationale": "Genuine QA gate catch outside harborflow/ sandbox: harborflow/engine.py passed test_02..test_05 (100% HF-V1 rules), but app.py contained literal TODO_FACTORY_GENERATION check string failing test_01. Human fix committed in client-03-harborflow and re-running WF-HARBORFLOW03-S9-006.",
+  "review_duration_minutes": null,
+  "rework_duration_minutes": null,
+  "effort_measurement_basis": null,
+  "identity_assurance": "self_declared_course_review"
+}

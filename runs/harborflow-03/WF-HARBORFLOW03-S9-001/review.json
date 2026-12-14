@@ -1,0 +1,36 @@
+{
+  "task_id": "HF-S9-001",
+  "project_id": "harborflow-03",
+  "workflow_id": "WF-HARBORFLOW03-S9-001",
+  "decision": "changes_requested",
+  "reviewer": "felix",
+  "decided_at_utc": "2026-12-14T10:40:21.790268+00:00",
+  "tested_source_commit": "uncommitted_worktree",
+  "product_input_commit": "3fb1679aab2148a2d212431a20b5898bf3393d76",
+  "product_worktree_state": "uncommitted_worktree (rejected_not_committed)",
+  "subsequent_product_commit": null,
+  "agent_delivery_commit": null,
+  "final_release_commit": null,
+  "post_agent_commits_reviewed": [],
+  "reviewed_artifact_hashes": {},
+  "report_path": "runs/harborflow-03/WF-HARBORFLOW03-S9-001/workflow-report.json",
+  "report_sha256": "50754b931cd9a2d6e810a33c7e40402e62aad01c73abde3fefb4297726d4b040",
+  "test_evidence_paths": [
+    "runs/harborflow-03/WF-HARBORFLOW03-S9-001/trace.jsonl",
+    "runs/harborflow-03/WF-HARBORFLOW03-S9-001/manifest.json"
+  ],
+  "accepted_criteria": [],
+  "open_criteria": [
+    "HF-AC01",
+    "HF-AC02",
+    "HF-AC03",
+    "HF-AC04",
+    "HF-AC05",
+    "HF-AC06"
+  ],
+  "rationale": "Blocked at Pre-QA short-circuit after 2 iterations: qwen3:4b omitted warning_action in iter 1 and max_note_length in iter 2; zero fallback allowed, re-running as WF-HARBORFLOW03-S9-002.",
+  "review_duration_minutes": null,
+  "rework_duration_minutes": null,
+  "effort_measurement_basis": null,
+  "identity_assurance": "self_declared_course_review"
+}

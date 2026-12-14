@@ -1,0 +1,36 @@
+{
+  "task_id": "HF-S9-001",
+  "project_id": "harborflow-03",
+  "workflow_id": "WF-HARBORFLOW03-S9-002",
+  "decision": "changes_requested",
+  "reviewer": "felix",
+  "decided_at_utc": "2026-12-14T10:42:12.134508+00:00",
+  "tested_source_commit": "uncommitted_worktree",
+  "product_input_commit": "3fb1679aab2148a2d212431a20b5898bf3393d76",
+  "product_worktree_state": "uncommitted_worktree (rejected_not_committed)",
+  "subsequent_product_commit": null,
+  "agent_delivery_commit": null,
+  "final_release_commit": null,
+  "post_agent_commits_reviewed": [],
+  "reviewed_artifact_hashes": {},
+  "report_path": "runs/harborflow-03/WF-HARBORFLOW03-S9-002/workflow-report.json",
+  "report_sha256": "50fcb8c472ff96e93c9dac8712fdf32b9ea42b6c3519141819c1ff301a7882b2",
+  "test_evidence_paths": [
+    "runs/harborflow-03/WF-HARBORFLOW03-S9-002/trace.jsonl",
+    "runs/harborflow-03/WF-HARBORFLOW03-S9-002/manifest.json"
+  ],
+  "accepted_criteria": [],
+  "open_criteria": [
+    "HF-AC01",
+    "HF-AC02",
+    "HF-AC03",
+    "HF-AC04",
+    "HF-AC05",
+    "HF-AC06"
+  ],
+  "rationale": "Blocked at Pre-QA short-circuit after 4 iterations: qwen3:4b echoed handover wrapper keys / dropped required fields; fixed generic flat-JSON prompt reminder and SebHau99 repo URL before WF-HARBORFLOW03-S9-003.",
+  "review_duration_minutes": null,
+  "rework_duration_minutes": null,
+  "effort_measurement_basis": null,
+  "identity_assurance": "self_declared_course_review"
+}

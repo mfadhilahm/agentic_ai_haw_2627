@@ -1,0 +1,52 @@
+{
+  "company": "HAW Agentic Software Factory",
+  "session": 9,
+  "project_id": "harborflow-03",
+  "customer_task_id": "HF-S9-001",
+  "team_size": 6,
+  "factory_commit": "1562d068e37c4c393d5592abeb3c1be86675b148",
+  "factory_commit_clean": true,
+  "factory_dirty_files": [],
+  "workflow_code_sha256": "7d3f5856bf0db37d28c25eae3084b23e9b66c63cb94a81a4846033511707b485",
+  "product_input_commit": "c645cc3a228c8da034e2a1d0a24e3b9c97e19fe6",
+  "product_worktree_state": "committed_after_review",
+  "product_output_commit": "uncommitted_worktree",
+  "subsequent_product_commit": "c1dbc52646ea8aa27f13af049029b2d1df810fe3",
+  "workflow_ids": [
+    "WF-HARBORFLOW03-S9-006"
+  ],
+  "run_ids": [
+    "5ee8ad57-0033-444a-afc9-f7cf13818fdb",
+    "c9a619eb-8459-419c-9bd0-ecbdac32e6e7",
+    "9b95c9a1-bacf-497a-b8b0-cf0abcb8c197"
+  ],
+  "llm_provider": "ollama",
+  "llm_model": "qwen3:4b",
+  "model_tag_or_digest": "qwen3:4b@359d7dd4bcda",
+  "test_commands": [
+    "python -m pytest -q",
+    "python -m pytest tests/test_harborflow_s9.py -q (in ..\\client-03-harborflow)"
+  ],
+  "product_test_passed": true,
+  "iterations_used": 1,
+  "max_correction_loops": 2,
+  "mock_runs_are_separate": false,
+  "review_file": "runs/harborflow-03/WF-HARBORFLOW03-S9-006/review.json",
+  "artifact_hashes": {
+    "harborflow/engine.py": "50fb7b86c1d7c5b84bf1120e40b65f2d285549d1c18dc3c96af5f5627dc85e57"
+  },
+  "issue_and_pr_references": [
+    "https://github.com/SebHau99/client-03-harborflow/issues/1",
+    "https://github.com/SebHau99/client-03-harborflow/blob/c645cc3a228c8da034e2a1d0a24e3b9c97e19fe6/docs/issue-01-session-09.md",
+    "https://github.com/SebHau99/client-03-harborflow/blob/c645cc3a228c8da034e2a1d0a24e3b9c97e19fe6/docs/adr-01-vertical-slice.md"
+  ],
+  "cost_records": "costs/usage.csv",
+  "total_estimated_agent_credits": 3.2085,
+  "llm_settings": {
+    "temperature": 0.0,
+    "reasoning": false,
+    "json_mode": true,
+    "min_output_tokens": 1024
+  },
+  "final_release_commit": "c1dbc52646ea8aa27f13af049029b2d1df810fe3"
+}
