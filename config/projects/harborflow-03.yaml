@@ -1,0 +1,148 @@
+# Session 9 Customer Project 03 Configuration (A1, A3, A4: Third Customer, Same Software Factory)
+project_id: "harborflow-03"
+customer_name: "HarborFlow"
+customer_task_id: "HF-S9-001"
+session: 9
+artifact_type: "python_harborflow_engine"
+
+task_description: "Implement deterministic HarborFlow HF-V1 order/event exception engine in harborflow/engine.py (CSV/JSONL import, customer-scoped uniqueness (customer_id, id), chronological (event_time, event_id) state resolution with PLANNED fallback, 30/90 min warning/critical thresholds, terminal DELIVERED/CANCELLED suppression, and cross-customer unknown_order rejection)."
+
+# Relative path from the Software Factory repository root to the separate third customer product checkout
+product_repo_path: "../client-03-harborflow"
+factory_github_url: "https://github.com/mfadhilahm/agentic_ai_haw_2627"
+product_github_url: "https://github.com/minhnyn/client-03-harborflow"
+
+# GitHub Issue URLs tracking the HarborFlow commission (update once Issue #1 is created in client-03-harborflow)
+github_issue_urls:
+  - "https://github.com/minhnyn/client-03-harborflow/issues/1"
+
+# Allowed writable directory prefixes inside the third product checkout (A3 sandbox)
+allowed_write_prefixes:
+  - "harborflow/"
+
+# Input files in the product checkout inspected by the Factory (customer fixtures stay strictly read-only)
+product_input_files:
+  - "docs/issue-01-session-09.md"
+  - "docs/adr-01-vertical-slice.md"
+  - "data/harborflow_orders.csv"
+  - "data/carrier_events.jsonl"
+  - "data/public_expected_HF_V1.json"
+  - "harborflow/engine.py"
+
+# Target product file modified by the implementation agent
+target_product_file: "harborflow/engine.py"
+
+# Separate automated product check executed in the product checkout (A4, B1..B6)
+product_test_target: "tests/test_harborflow_s9.py"
+product_test_command: "python -m pytest tests/test_harborflow_s9.py -q"
+product_start_command: "python -m uvicorn app:app --host 127.0.0.1 --port 8000"
+
+# Bounded retry/correction loop before human escalation (A4)
+max_correction_loops: 2
+
+# Accountable humans for Session 9 (D1)
+accountable_humans:
+  commission_lead: "yaw"
+  requirements_owner: "saad"
+  project_manager: "felix"
+  architecture: "minh"
+  technical_delivery: "mirko"
+  agent_and_integration: "muhammad"
+  qa_and_checks: "felix"
+  release_approval: "saad"
+
+# Session 9 Scope (HF-AC01..HF-AC06 Vertical Slice under HF-V1)
+acceptance_criteria_in_scope:
+  - "HF-AC01"
+  - "HF-AC02"
+  - "HF-AC03"
+  - "HF-AC04"
+  - "HF-AC05"
+  - "HF-AC06"
+
+# Binding HF-V1 business rules for structured agent handover and AST validation
+required_content:
+  rule_version: "HF-V1"
+  default_order_status: "PLANNED"
+  warning_threshold_minutes: "30"
+  critical_threshold_minutes: "90"
+  warning_action: "request_update"
+  critical_action: "notify_customer"
+  terminal_statuses: "DELIVERED,CANCELLED"
+  max_note_length: "2000"
+
+# Declarative Python module contract consumed by the generic Factory validator & template renderer (A1)
+python_module_contract:
+  module_template_path: "config/projects/templates/harborflow_03_engine.py.tpl"
+  required_classes:
+    - "HarborFlowStore"
+    - "DecisionValidationError"
+    - "DecisionConflictError"
+  required_functions:
+    - "parse_utc_timestamp"
+    - "load_orders_csv"
+    - "load_events_jsonl"
+    - "evaluate_order_exception"
+  integer_rule_keys:
+    warning_threshold_minutes: 1
+    critical_threshold_minutes: 1
+    max_note_length: 1
+  enum_rule_keys:
+    rule_version:
+      - "HF-V1"
+      - "HF-V2"
+    default_order_status:
+      - "PLANNED"
+    warning_action:
+      - "request_update"
+    critical_action:
+      - "notify_customer"
+  max_gte_min_pairs:
+    - ["critical_threshold_minutes", "warning_threshold_minutes"]
+  rule_constant_map:
+    rule_version: "RULE_VERSION"
+    default_order_status: "DEFAULT_ORDER_STATUS"
+    warning_threshold_minutes: "WARNING_THRESHOLD_MINUTES"
+    critical_threshold_minutes: "CRITICAL_THRESHOLD_MINUTES"
+    warning_action: "WARNING_ACTION"
+    critical_action: "CRITICAL_ACTION"
+    terminal_statuses: "TERMINAL_STATUSES_CSV"
+    max_note_length: "MAX_NOTE_LENGTH"
+
+# Task overrides resolved generically by build_task_from_project_config and run_customer_delivery_workflow
+tasks:
+  HF-S9-001:
+    task_id: "HF-S9-001"
+    session: 9
+    description: "Deliver Session 9 HarborFlow HF-V1 vertical slice in harborflow/engine.py: customer-scoped CSV order & JSONL event import, idempotent duplicates/conflicts, chronological (event_time, event_id) state with PLANNED fallback, 30/90 min warning/critical exceptions, terminal DELIVERED/CANCELLED suppression, and cross-customer unknown_order rejection."
+    acceptance_criteria_in_scope:
+      - "HF-AC01"
+      - "HF-AC02"
+      - "HF-AC03"
+      - "HF-AC04"
+      - "HF-AC05"
+      - "HF-AC06"
+    product_input_files:
+      - "docs/issue-01-session-09.md"
+      - "docs/adr-01-vertical-slice.md"
+      - "data/harborflow_orders.csv"
+      - "data/carrier_events.jsonl"
+      - "data/public_expected_HF_V1.json"
+      - "harborflow/engine.py"
+    product_test_target: "tests/test_harborflow_s9.py"
+
+  HF-S9-FAULT-001:
+    task_id: "HF-S9-FAULT-001"
+    session: 9
+    description: "Controlled quality-gate fault check: set HF-V1 warning threshold wrongly to 45 minutes instead of 30 minutes so 30-minute boundary cases (e.g. HF-NOR-003) fail tests/test_harborflow_s9.py and block release approval (escalate_to_human)."
+    acceptance_criteria_in_scope:
+      - "HF-AC05"
+      - "HF-AC06"
+    product_input_files:
+      - "docs/issue-01-session-09.md"
+      - "data/public_expected_HF_V1.json"
+      - "harborflow/engine.py"
+    product_test_target: "tests/test_harborflow_s9.py"
+    max_correction_loops: 1
+    additional_required_content:
+      warning_threshold_minutes: "45"

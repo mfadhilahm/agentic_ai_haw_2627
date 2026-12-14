@@ -657,3 +657,54 @@ customer_project_02_budget_plan:
       central Python quotation module workflow support, and project-isolation tests).
     planned_factory_switch_hours: 1.5
     planned_factory_switch_credits: 150.0
+
+# -----------------------------------------------------------------------------
+# Session 9–12 Customer Project 03 (HarborFlow Exception Management) Budget Plan (C4)
+# -----------------------------------------------------------------------------
+# Self-selected transparent budget for T9-T12 based on empirical S6-S8 experience.
+# Credits are abstract course accounting units and NOT euro profitability forecasts.
+customer_project_03_budget_plan:
+  project_id: "harborflow-03"
+  customer_name: "HarborFlow"
+  credit_disclaimer: "Course credits are abstract effort units, not euro revenue or profitability claims."
+  baseline_justification: >
+    Team of 6 engineers (T9 split across Product Repo and Factory Repo). Based on empirical
+    S6-S8 actuals (822.3 known customer credits + 255.0 Factory switch/improvement across 3 sessions),
+    T9-T12 covers 4 sessions including full persistence/UI/audit (T10), CR-03 rule change (T11),
+    and the sealed live partner integration challenge (T12). Factory switch effort is tracked separately.
+  s9_s10_hf_v1_delivery_budget:
+    human_delivery_hours: 5.0          # ~2.0h T9 vertical slice/API/tests + ~3.0h T10 full persistence, browser UI & audit
+    human_review_and_rework_hours: 2.0 # ~0.75h T9 review/rework + ~1.25h T10 UI/audit/fault-gate verification
+    planned_human_delivery_credits: 700.0
+    planned_agent_credits: 30.0        # ~8-9 multi-agent Ollama workflows across T9-T10 (incl. fault-gate & retries)
+    planned_ci_credits: 8.0            # ~8 GitHub Actions CI runs across T9-T10 (all successes & failures billed)
+    total_s9_s10_delivery_budget_credits: 738.0
+  s11_cr03_and_experiment_reserve_budget:
+    justification: >
+      Reserved for Session 11 customer change CR-03 (HF-V2 threshold rules), regression verification,
+      and controlled Factory experiment.
+    human_hours: 3.0
+    planned_human_reserve_credits: 300.0
+    planned_agent_and_ci_reserve_credits: 25.0
+    total_s11_reserve_credits: 325.0
+  s12_sealed_challenge_reserve_budget:
+    justification: >
+      Reserved for Session 12 sealed live partner integration challenge (CR-04 / HF-AC11),
+      independent acceptance checks, rollback readiness, and final Factory Passport closure.
+    human_hours: 3.5
+    planned_human_reserve_credits: 350.0
+    planned_agent_and_ci_reserve_credits: 25.0
+    total_s12_reserve_credits: 375.0
+  total_s9_s12_customer_budget_credits: 1438.0
+  separate_factory_switch_budget_s9_s12:
+    justification: >
+      One-off central Factory configuration and generic multi-customer upgrades for Customer 03
+      (generic task-map lookup in customer_delivery_workflow.py, harborflow-03.yaml, external template
+      harborflow_03_engine.py.tpl, and 3-customer isolation & gate tests in tests/test_session_09_factory.py).
+    planned_factory_switch_hours: 1.5
+    planned_factory_switch_credits: 150.0
+  key_project_switch_risks:
+    - "Timestamp coercion drift: strict UTC YYYY-MM-DDTHH:MM:SSZ must reject +00:00 offsets and non-string values."
+    - "Cross-customer data leakage: events must be validated strictly against (customer_id, order_id) so foreign references return unknown_order without mutating other tenants."
+    - "Untrusted note payloads: carrier event notes may contain non-string types or prompt-injection text and must remain inert plain data."
+    - "LLM JSON omission / CI failure overhead: mitigated by existing Pre-QA Short-Circuit, AST pre-gate, and local pytest before push."

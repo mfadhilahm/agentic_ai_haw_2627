@@ -296,6 +296,48 @@ def load_project_config(
     return data
 
 
+def _resolve_task_override_block(
+    cfg: dict[str, Any], resolved_task_id: str
+) -> dict[str, Any] | None:
+    """Resolve a task-specific configuration block generically from project YAML.
+
+    Supports both legacy named task keys (website-01 / quotation-02) and the generic
+    ``tasks:`` mapping used by HarborFlow (harborflow-03) and future customer projects.
+    """
+    upper_tid = resolved_task_id.strip().upper()
+    if not upper_tid:
+        return None
+
+    # 1. Generic declarative tasks map (exact or prefix match, longest key first)
+    tasks_map = cfg.get("tasks")
+    if isinstance(tasks_map, dict):
+        for key, block in tasks_map.items():
+            if not isinstance(block, dict):
+                continue
+            block_tid = str(block.get("task_id", key)).strip().upper()
+            if upper_tid == block_tid or upper_tid == str(key).strip().upper():
+                return block
+        for key, block in sorted(
+            tasks_map.items(), key=lambda kv: len(str(kv[0])), reverse=True
+        ):
+            if not isinstance(block, dict):
+                continue
+            block_tid = str(block.get("task_id", key)).strip().upper()
+            if block_tid and upper_tid.startswith(block_tid):
+                return block
+
+    # 2. Legacy named task keys preserved for Sessions 4-8 backward compatibility
+    if upper_tid.startswith("HP-S7-FAULT") and isinstance(cfg.get("s7_fault_task"), dict):
+        return cfg["s7_fault_task"]
+    if upper_tid.startswith("HP-S7") and isinstance(cfg.get("s7_customer_task"), dict):
+        return cfg["s7_customer_task"]
+    if upper_tid.startswith("HP-S8") and isinstance(cfg.get("s8_cr02_task"), dict):
+        return cfg["s8_cr02_task"]
+    if upper_tid.startswith("R-02") and isinstance(cfg.get("r02_reference_task"), dict):
+        return cfg["r02_reference_task"]
+    return None
+
+
 def build_task_from_project_config(
     project_id: str = "website-01",
     *,
@@ -382,62 +424,52 @@ def build_task_from_project_config(
         if isinstance(r01_cfg.get("product_input_files"), list):
             input_files = [str(x) for x in r01_cfg["product_input_files"]]
 
-    # Support Session 7 HansePack customer task (HP-S7-001), controlled discount fault task (HP-S7-FAULT-001),
-    # and isolated R-02 reference baseline task directly from quotation-02.yaml (A1..A4, C1, C3, L7.1..L7.4)
+    # Support task-specific overrides (Sessions 7-9+ generic 'tasks:' map and legacy keys)
     upper_task_id = resolved_task_id.upper()
-    s7_cfg: dict[str, Any] | None = None
-    if upper_task_id.startswith("HP-S7-FAULT") and isinstance(
-        cfg.get("s7_fault_task"), dict
-    ):
-        s7_cfg = cfg["s7_fault_task"]
-    elif upper_task_id.startswith("HP-S7") and isinstance(
+    if upper_task_id.startswith("R-02") and isinstance(
         cfg.get("s7_customer_task"), dict
+    ) and isinstance(
+        cfg["s7_customer_task"].get("additional_required_content"), dict
     ):
-        s7_cfg = cfg["s7_customer_task"]
-    elif upper_task_id.startswith("HP-S8") and isinstance(
-        cfg.get("s8_cr02_task"), dict
-    ):
-        s7_cfg = cfg["s8_cr02_task"]
-    elif upper_task_id.startswith("R-02") and isinstance(
-        cfg.get("r02_reference_task"), dict
-    ):
-        if isinstance(cfg.get("s7_customer_task"), dict) and isinstance(
-            cfg["s7_customer_task"].get("additional_required_content"), dict
-        ):
-            req_content.update(
-                {
-                    str(k): str(v)
-                    for k, v in cfg["s7_customer_task"][
-                        "additional_required_content"
-                    ].items()
-                }
-            )
-        s7_cfg = cfg["r02_reference_task"]
+        req_content.update(
+            {
+                str(k): str(v)
+                for k, v in cfg["s7_customer_task"][
+                    "additional_required_content"
+                ].items()
+            }
+        )
+    task_override_cfg = _resolve_task_override_block(cfg, resolved_task_id)
 
     effective_max_loops = (
         max_correction_loops
         if max_correction_loops is not None
         else int(cfg.get("max_correction_loops", 2))
     )
-    if isinstance(s7_cfg, dict):
-        if isinstance(s7_cfg.get("description"), str) and s7_cfg["description"].strip():
-            description = s7_cfg["description"].strip()
-        if isinstance(s7_cfg.get("additional_required_content"), dict):
+    if isinstance(task_override_cfg, dict):
+        if (
+            isinstance(task_override_cfg.get("description"), str)
+            and task_override_cfg["description"].strip()
+        ):
+            description = task_override_cfg["description"].strip()
+        if isinstance(task_override_cfg.get("additional_required_content"), dict):
             req_content.update(
                 {
                     str(k): str(v)
-                    for k, v in s7_cfg["additional_required_content"].items()
+                    for k, v in task_override_cfg[
+                        "additional_required_content"
+                    ].items()
                 }
             )
-        if isinstance(s7_cfg.get("product_test_target"), str):
-            product_test_target = s7_cfg["product_test_target"]
-        if isinstance(s7_cfg.get("product_input_files"), list):
-            input_files = [str(x) for x in s7_cfg["product_input_files"]]
+        if isinstance(task_override_cfg.get("product_test_target"), str):
+            product_test_target = task_override_cfg["product_test_target"]
+        if isinstance(task_override_cfg.get("product_input_files"), list):
+            input_files = [str(x) for x in task_override_cfg["product_input_files"]]
         if (
             max_correction_loops is None
-            and isinstance(s7_cfg.get("max_correction_loops"), int)
+            and isinstance(task_override_cfg.get("max_correction_loops"), int)
         ):
-            effective_max_loops = int(s7_cfg["max_correction_loops"])
+            effective_max_loops = int(task_override_cfg["max_correction_loops"])
 
     task = CustomerDeliveryTask(
         task_id=resolved_task_id,
@@ -756,12 +788,18 @@ def render_python_module_from_contract(
         )
     template_text = template_path.read_text(encoding="utf-8")
 
-    render_ctx: dict[str, Any] = {
-        "discount_tier_50_min_qty": 50,
-        "discount_tier_100_min_qty": 100,
-        "calculation_note": "",
-        "calculation_note_lit": "None",
-    }
+    render_ctx: dict[str, Any] = {}
+    if template_rel.endswith("quotation_02_calculator.py.tpl"):
+        render_ctx.update(
+            {
+                "discount_tier_50_min_qty": 50,
+                "discount_tier_100_min_qty": 100,
+                "calculation_note": "",
+                "calculation_note_lit": "None",
+            }
+        )
+    if isinstance(effective_contract.get("template_defaults"), dict):
+        render_ctx.update(effective_contract["template_defaults"])
     for k, v in normalized.items():
         render_ctx[k] = v
         if isinstance(v, str):
@@ -1674,16 +1712,12 @@ def run_customer_delivery_workflow(
             cfg_session = int(cfg_data["session"])
 
         # Resolve task-specific session and acceptance criteria overrides when declared
-        upper_tid = task.task_id.upper()
-        task_meta_block: dict[str, Any] | None = None
-        if upper_tid.startswith("HP-S8") and isinstance(cfg_data.get("s8_cr02_task"), dict):
-            task_meta_block = cfg_data["s8_cr02_task"]
-        elif upper_tid.startswith("HP-S7-FAULT") and isinstance(cfg_data.get("s7_fault_task"), dict):
-            task_meta_block = cfg_data["s7_fault_task"]
-        elif upper_tid.startswith("HP-S7") and isinstance(cfg_data.get("s7_customer_task"), dict):
-            task_meta_block = cfg_data["s7_customer_task"]
-        elif upper_tid.startswith("R-02") and isinstance(cfg_data.get("r02_reference_task"), dict):
-            task_meta_block = cfg_data["r02_reference_task"]
+        effective_tid = (
+            task.task_id
+            if task is not None
+            else str(cfg_data.get("customer_task_id", ""))
+        )
+        task_meta_block = _resolve_task_override_block(cfg_data, effective_tid)
         if isinstance(task_meta_block, dict):
             if isinstance(task_meta_block.get("session"), int):
                 cfg_session = int(task_meta_block["session"])
@@ -2028,7 +2062,7 @@ def run_customer_delivery_workflow(
         if is_python_quotation:
             system_text = (
                 f"You are the Implementation Engineer agent generating the {customer_name} "
-                "Python quotation calculation module from the structured ProductHandoverPayload. "
+                "Python business-logic module from the structured ProductHandoverPayload. "
                 "Return ONLY a valid JSON object containing every key from required_content copied "
                 "verbatim with exact values, plus a concise 'summary' key (under 15 words) at the end. "
                 "Do not omit or alter any key from required_content."
