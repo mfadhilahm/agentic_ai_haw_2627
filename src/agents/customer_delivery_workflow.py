@@ -2089,8 +2089,11 @@ def run_customer_delivery_workflow(
         )
         if is_python_quotation:
             human_text += (
-                '\nRespond ONLY with a flat JSON object containing every key in '
-                'required_json_keys copied verbatim from required_content, plus a concise "summary" string.\n'
+                "\nRespond ONLY with ONE flat JSON object whose keys are EXACTLY "
+                f"{json.dumps([*expected_keys, 'summary'], ensure_ascii=False)}. "
+                "Copy every value verbatim from required_content (exact spelling and case), "
+                'add a concise "summary" string (under 12 words), and do NOT include wrapper keys '
+                "such as project_id, task_id, or required_json_keys.\n"
             )
         if feedback:
             human_text += f"\nPrevious QA/Validation Failure Feedback to Fix:\n{feedback}\n"

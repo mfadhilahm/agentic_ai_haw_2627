@@ -10,11 +10,11 @@ task_description: "Implement deterministic HarborFlow HF-V1 order/event exceptio
 # Relative path from the Software Factory repository root to the separate third customer product checkout
 product_repo_path: "../client-03-harborflow"
 factory_github_url: "https://github.com/mfadhilahm/agentic_ai_haw_2627"
-product_github_url: "https://github.com/minhnyn/client-03-harborflow"
+product_github_url: "https://github.com/SebHau99/client-03-harborflow"
 
 # GitHub Issue URLs tracking the HarborFlow commission (update once Issue #1 is created in client-03-harborflow)
 github_issue_urls:
-  - "https://github.com/minhnyn/client-03-harborflow/issues/1"
+  - "https://github.com/SebHau99/client-03-harborflow/issues/1"
 
 # Allowed writable directory prefixes inside the third product checkout (A3 sandbox)
 allowed_write_prefixes:
