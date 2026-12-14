@@ -1,6 +1,6 @@
 # Session 9 – Customer 03 HarborFlow (`HF-V1` Vertical Slice)
 
-**Team:** Group 01 (`muhammad`, `minh`, `yaw`, `saad`, `felix`, `mirko`) | **Session/date:** Session 9 (`2026-12-14`) | **Freeze (Europe/Berlin):** `2026-12-14T12:10:00+01:00`
+**Team:** Group 01 (`muhammad`, `minh`, `yaw`, `saad`, `felix`, `mirko`) | **Session/date:** Session 9 (`2026-12-14`) | **Freeze (Europe/Berlin):** `2026-12-14T12:25:00+01:00`
 
 ---
 
@@ -16,14 +16,14 @@
 - **Factory repository:** [`mfadhilahm/agentic_ai_haw_2627`](https://github.com/mfadhilahm/agentic_ai_haw_2627)
   - Input SHA (end of Session 8): `c0e7ae6`
   - Project-switch & generic upgrade SHAs: `99d0836` → `17a6e23` (HarborFlow config, template, 3-customer tests, T9–T12 budget) → `84d78db` → `6a6655c` → `1562d06` (generic dynamic Ollama `json_schema` support for Python module handovers) → `6ef65ea` (archived live runs `WF-HARBORFLOW03-S9-001..006` & human gate approval on `c1dbc52`)
-  - Output SHA: this Session 9 freeze commit (adds `costs/usage.csv` S9 ledger rows and `evidence/session-09.md`)
+  - Output SHA / Freeze Tag: `f8d32a4` (initial freeze with live Issue #1) → final Session 9 freeze tag `s9-freeze` (adds CI `#39` billing, raw Factory/product pytest logs, and retrospective human estimates)
   - Configuration file: [`config/projects/harborflow-03.yaml`](../config/projects/harborflow-03.yaml) (write sandbox: `allowed_write_prefixes: ["harborflow/"]`; template: [`config/projects/templates/harborflow_03_engine.py.tpl`](../config/projects/templates/harborflow_03_engine.py.tpl))
   - Architecture Decision Record (product repo): [`docs/adr-01-vertical-slice.md`](https://github.com/SebHau99/client-03-harborflow/blob/c1dbc52646ea8aa27f13af049029b2d1df810fe3/docs/adr-01-vertical-slice.md)
   - Git worktree clean: `yes` (at freeze commit)
 - **Previous customer 01 / 02 freeze commits (unchanged & separately runnable):**
   - Customer 01 (Nordwerk): [`mfadhilahm/client-01-website@84d5baf`](https://github.com/mfadhilahm/client-01-website/commit/84d5baf9fcfebd9b1c4772e63fcd6b92d70fc53f) (`v1.0.0-s5-rc`)
   - Customer 02 (HansePack): [`minhnyn/client-02-quotation@2427af7`](https://github.com/minhnyn/client-02-quotation/commit/2427af7910c2a90605fcab12cb92f18921b87bf4) (`v1.1.0-hp-v2`)
-  - Evidence they remain unchanged: separate repositories and untouched project configs (`config/projects/website-01.yaml`, `config/projects/quotation-02.yaml`), verified automatically by `tests/test_session_09_factory.py::test_s9_customer_isolation_preserves_nordwerk_and_hansepack` (PASSED).
+  - Evidence they remain unchanged: separate repositories and untouched project configs (`config/projects/website-01.yaml`, `config/projects/quotation-02.yaml`), verified automatically by `tests/test_session_09_factory.py::test_s9_customer_isolation_preserves_nordwerk_and_hansepack` (PASSED on isolated temporary project copies; actual frozen customer repos remain untouched at `84d5baf` and `2427af7`).
 - **Customer issue and explicit acceptance criteria:**
   - Live GitHub Issue #1 (5 clarification questions & 6 explicit assumptions `A1`–`A6`): [`SebHau99/client-03-harborflow#1`](https://github.com/SebHau99/client-03-harborflow/issues/1) (version-controlled mirror: [`docs/issue-01-session-09.md`](https://github.com/SebHau99/client-03-harborflow/blob/c1dbc52646ea8aa27f13af049029b2d1df810fe3/docs/issue-01-session-09.md))
   - Scope in Session 9: `HF-AC01`, `HF-AC02`, `HF-AC03`, `HF-AC04`, `HF-AC05`, `HF-AC06` (core negative cases incl. cross-customer `unknown_order` and untrusted `note`).
@@ -53,7 +53,7 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
 
 - **Product command and result (`client-03-harborflow@c1dbc52`):**
   - Command: `python -m pytest tests/test_harborflow_s9.py -v`
-  - Result: **`5 passed, 18 subtests passed in 0.77s`**
+  - Result: **`5 passed, 18 subtests passed`** (raw log archived at [`evidence/session-09/product-s9-pytest.log`](session-09/product-s9-pytest.log))
   - Coverage:
     - `test_01_fixture_provenance_sha256_and_zero_factory_dependency` (`B6`, `HF-AC01`): all 6 customer fixtures match `data/SHA256SUMS.json` byte-for-byte; zero Factory/LLM imports; no stub remaining.
     - `test_02_health_contract_and_csv_orders_import_and_query` (`B1`, `HF-AC02`): `/health` returns `HF-V1`; CSV orders import idempotently and query scoped by `customer_id` sorted by `order_id`.
@@ -62,7 +62,7 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
     - `test_05_negative_invalid_events_and_cross_customer_isolation` (`A3`, `B5`, `HF-AC06`): `data/invalid_events.jsonl` rejected with expected error codes including cross-customer `unknown_order`, `invalid_timestamp` (`+00:00`), `duplicate_conflict`, and inert untrusted `note` handling.
 - **Factory command and result (`agentic_ai_haw_2627`):**
   - Command: `.venv/Scripts/python.exe -m pytest tests/test_session_09_factory.py -v`
-  - Result: **`5 passed in 24.53s`** (coexistence of all 3 customers, Nordwerk/HansePack isolation, HF-V1 fixture verification, quality gate blocking faulty thresholds/missing rules, budget plan preservation).
+  - Result: **`5 passed`** (raw log archived at [`evidence/session-09/factory-s9-pytest.log`](session-09/factory-s9-pytest.log); verifies coexistence of all 3 customers, Nordwerk/HansePack isolation on temporary copies, HF-V1 fixture verification, quality gate blocking faulty thresholds/missing rules, and budget plan preservation).
 - **Black-box / independent reference evidence:**
   - Started standalone FastAPI service (`uvicorn app:app --host 127.0.0.1 --port 8000`) and executed official course smoke test `HARBORFLOW_URL=http://127.0.0.1:8000 pytest "task sheets/session-09/03_TOOLS/public_blackbox" -q` → **`2 passed in 0.12s`** (verified alongside live `import_data.py`: 30 orders, 32+3 events, 7 `NORD` HF-V1 exceptions; recorded in `WF-HARBORFLOW03-S9-006/review.json`).
 - **Intentionally invalid input / RED state & gate proof:**
@@ -80,7 +80,7 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
   - Verified `git apply --check` on `WF-HARBORFLOW03-S9-006/changes.patch` (exit 0) and SHA-256 hashes of all 7 reviewed product files (`harborflow/engine.py`, `app.py`, `import_data.py`, `README.md`, `docs/issue-01-session-09.md`, `docs/adr-01-vertical-slice.md`, `tests/test_harborflow_s9.py`).
   - Executed `pytest tests/test_harborflow_s9.py` (`5 passed, 18 subtests`), live `uvicorn app:app --port 8000`, `import_data.py`, and official `test_smoke_public.py` (`2 passed`).
 - **Residual warnings / open items:**
-  1. Untimed Session 9 human blocks (`UNK-S9-FACTORY-SWITCH`, `UNK-S9-PRODUCT-DELIVERY`, `UNK-S9-INTERMEDIATE-REVIEWS`) are explicitly recorded as `unknown` rather than guessed.
+  1. Human effort for `saad` (6.0 min final review) and `yaw` (5.0 min rework) was stopwatch-timed (`measured_timer`); the remaining Session 9 human blocks (`1.95 h`) are explicitly tagged `retrospective_estimate` (derived from actual git commit intervals and the Session 6 baseline) rather than claimed as stopwatch measurements.
   2. Session 10 scope (`HF-AC07` browser UI, `HF-AC08` human decision/audit UI flow, `HF-AC09` PostgreSQL restart persistence) remains open by plan, pending instructor FAQ responses on [`client-03-harborflow#1`](https://github.com/SebHau99/client-03-harborflow/issues/1).
 - **Technical team decision:** `released` (Session 9 vertical slice technically approved on `c1dbc52`).
 - **Instructor's customer acceptance:** `pending` (`pending_customer_acceptance`).
@@ -93,31 +93,32 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
 - **Project-switch measurement (`C1`):**
   - Factory switch path: `c0e7ae6` → `99d0836` / `17a6e23` (declarative config + template) → `84d78db` / `6a6655c` / `1562d06` (generic Ollama `json_schema` upgrade) → `6ef65ea` (live runs + review).
   - Product delivery path: `cd3cae2` → `3fb1679` (RED pre-run) → `c645cc3` (human `app.py` fix) → `c1dbc52` (GREEN vertical slice).
-  - Actual workflow iterations: **6 workflows** (`WF-HARBORFLOW03-S9-001..006`), **21 real Ollama LLM calls**, **10 deterministic Pre-QA short-circuits** (0 LLM calls), total LLM duration `127.9968s`, `14,684` input tokens, `3,172` output tokens.
+  - Actual workflow execution counts: **6 workflows** (`WF-HARBORFLOW03-S9-001..006`), **13 implementation iterations** (`2 + 4 + 2 + 2 + 2 + 1`), **21 real Ollama LLM calls**, **10 deterministic Pre-QA short-circuits** (0 LLM calls), total LLM duration `127.9968s`, `14,684` input tokens, `3,172` output tokens.
 - **Exact GitHub Actions CI run list checked against GitHub API (`2026-12-14`):**
   - [`#36` (`49266355518`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49266355518) — `2026-12-14T10:34:32Z`, commit `17a6e23`, `success` (`1.0` credit) — HarborFlow config & 3-customer tests.
   - [`#37` (`49269573106`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49269573106) — `2026-12-14T10:52:53Z`, commit `6ef65ea`, `success` (`1.0` credit) — Archived S9 Ollama runs & human gate approval.
   - [`#38` (`49271777591`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49271777591) — `2026-12-14T11:05:36Z`, commit `7cc6998`, `success` (`1.0` credit) — Session 9 cost ledger & `evidence/session-09.md` freeze verification.
-  - *(Note: CI runs `#32`–`#35` on `2026-12-14` belonged to Session 8 remediation commits `c9084a8`..`c0e7ae6`; `SebHau99/client-03-harborflow` has 0 GitHub Actions runs configured. Pushing this Issue #1 link update will trigger CI `#39`.)*
-- **Known partial sum vs. explicit unknowns (`C2`):**
+  - [`#39` (`49272565448`)](https://github.com/mfadhilahm/agentic_ai_haw_2627/actions/runs/49272565448) — `2026-12-14T11:10:02Z`, commit `f8d32a4`, `success` (`1.0` credit) — Live GitHub Issue #1 link & CI `#38` verification.
+  - *(Note: CI runs `#32`–`#35` on `2026-12-14` belonged to Session 8 remediation commits `c9084a8`..`c0e7ae6`; `SebHau99/client-03-harborflow` has 0 GitHub Actions runs configured. Pushing this final `s9-freeze` commit will trigger CI `#40`.)*
+- **Session 9 cost summary (`C2`, distinguishing measured vs. retrospective estimates):**
 
-| Cost category | Known quantity | Known credits | Status / Notes |
+| Cost category | Quantity | Credits | Basis / Notes |
 |---|---:|---:|---|
-| Agent runs (`WF-HARBORFLOW03-S9-001..006`, all attempts incl. failures) | 21 LLM calls (6 workflows) | `22.7006` | Complete from `trace.jsonl` (`3.2828 + 4.3529 + 3.2160 + 3.1791 + 5.4613 + 3.2085`) |
-| GitHub Actions CI (`#36`, `#37`, `#38`) | 3 runs | `3.0000` | Verified via GitHub API (`#39` triggered by this Issue #1 link update) |
-| Human Review (`saad`, `WF-HARBORFLOW03-S9-006`) | `0.1000` h (`6.0 min`) | `10.0000` | `measured_timer` in `review.json` |
-| Human Rework (`yaw`, `app.py` fix `c645cc3`) | `0.0833` h (`5.0 min`) | `8.3300` | `measured_timer` in `review.json` |
-| **Known Session 9 partial total** | — | **`44.0306`** | **Partial sum only — excludes the 3 `unknown` human rows below** |
-| `UNK-S9-FACTORY-SWITCH` (`minh` + `yaw`) | `unknown` | `unknown` | `99d0836`, `84d78db`, `6a6655c`, `1562d06` not stopwatch-timed |
-| `UNK-S9-PRODUCT-DELIVERY` (`yaw` + team) | `unknown` | `unknown` | `cd3cae2`, `3fb1679`, freeze docs not stopwatch-timed |
-| `UNK-S9-INTERMEDIATE-REVIEWS` (`felix`) | `unknown` | `unknown` | Rejections on `WF-HARBORFLOW03-S9-001..005` (`review_duration_minutes: null`) |
+| Agent runs (`WF-HARBORFLOW03-S9-001..006`, all attempts incl. failures) | 6 workflows / 13 iter / 21 LLM calls | `22.7006` | Exact from `trace.jsonl` (`3.2828 + 4.3528 + 3.2160 + 3.1791 + 5.4614 + 3.2085`) |
+| GitHub Actions CI (`#36`, `#37`, `#38`, `#39`) | 4 runs | `4.0000` | Verified via GitHub API (all `success`) |
+| Human Review & Rework (`saad` 6.0 min, `yaw` 5.0 min) | `0.1833` h | `18.3300` | `measured_timer` in `WF-HARBORFLOW03-S9-006/review.json` |
+| **Directly measured / trace-verified subtotal** | — | **`45.0306`** | 100% stopwatch / trace / GitHub API verified |
+| Human Customer Delivery & Intermediate Reviews (`yaw` 0.50h, `saad` 0.25h, `muhammad` 0.25h, `felix` 0.20h) | `1.2000` h | `120.0000` | `retrospective_estimate` (derived from git commit intervals & S6 baseline) |
+| **Customer Delivery Subtotal (`HF-S9-001`)** | — | **`165.0306`** | `22.4%` of `738.0` T9–T10 customer delivery budget |
+| Separate Factory Switch & Adaptation (`minh` 0.50h, `yaw` 0.25h) | `0.7500` h | `75.0000` | `retrospective_estimate` (`50.0%` of `150.0` separate Factory switch budget) |
+| **Combined Session 9 Total** | — | **`240.0306`** | `45.0306` measured/traced + `195.0000` explicitly tagged `retrospective_estimate` |
 
 - **Genuine reuse vs. HarborFlow-specific effort (`C3`):**
 
 | Layer | Classification | Concrete Artifacts |
 |---|---|---|
-| **100% Reused Unchanged (S1–S8)** | Generic Factory Core | `src/llm/factory.py` (provider routing), `src/observability/tracing.py`, `src/agents/task_models.py`, `src/agents/dev_architect_agent.py`, `src/agents/qa_test_agent.py`, workspace sandbox (`validate_product_workspace_path`, `read/write/run_product_*_tool`), AST baseline extraction & pre-gate, Pre-QA short-circuit, bounded retry graph, `record_customer_human_review`, `verify_release_approval_covers_commit`. |
-| **Small Generic Upgrade (S9)** | Multi-Customer Factory Improvement | `src/agents/customer_delivery_workflow.py` (`_resolve_task_override_block` for declarative `tasks:` maps, flat-KV implementation prompt) and dynamic Ollama `json_schema` structured output (`1562d06`) — reusable for all future Python customers. |
+| **100% Reused Unchanged (S1–S8)** | Generic Factory Core | `src/observability/tracing.py`, `src/agents/task_models.py`, `src/agents/dev_architect_agent.py`, `src/agents/qa_test_agent.py`, workspace sandbox (`validate_product_workspace_path`, `read/write/run_product_*_tool`), AST pre-gate (`validate_python_module_pre_gate`), Pre-QA short-circuit, bounded retry graph, `record_customer_human_review`, `verify_release_approval_covers_commit`. *(Note: AST delta extraction was reused in the Factory codebase, while greenfield delivery `S9-006` ran with `delta_mode=false`.)* |
+| **Small Generic Upgrade (S9)** | Multi-Customer Factory Improvement | `src/llm/factory.py` (reused provider abstraction, generically extended with dynamic Ollama `json_schema` structured output in `1562d06`) and `src/agents/customer_delivery_workflow.py` (`_resolve_task_override_block` for declarative `tasks:` maps + flat-KV implementation prompt) — reusable for all future Python customers. |
 | **HarborFlow-Specific (S9)** | Customer 03 Adaptation | `config/projects/harborflow-03.yaml`, `config/projects/templates/harborflow_03_engine.py.tpl`, `tests/test_session_09_factory.py`, and product repo `client-03-harborflow` (`app.py`, `import_data.py`, `tests/test_harborflow_s9.py`, `docs/*`). |
 
 - **Reasoned T9–T12 credit budget & bottleneck/risk analysis (`C4`):**
