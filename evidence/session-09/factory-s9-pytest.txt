@@ -1,0 +1,15 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- C:\Hochschule\Module\Semester 5\Agentic AI\agentic_ai_haw_2627\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Hochschule\Module\Semester 5\Agentic AI\agentic_ai_haw_2627
+configfile: pytest.ini
+plugins: anyio-4.15.1, langsmith-0.14.7
+collecting ... collected 5 items
+
+tests/test_session_09_factory.py::test_s9_project_switch_coexistence_of_three_customers PASSED [ 20%]
+tests/test_session_09_factory.py::test_s9_customer_isolation_preserves_nordwerk_and_hansepack PASSED [ 40%]
+tests/test_session_09_factory.py::test_s9_harborflow_vertical_slice_matches_public_expected_hf_v1_and_invalid_events PASSED [ 60%]
+tests/test_session_09_factory.py::test_s9_quality_gate_blocks_faulty_threshold_and_missing_rules PASSED [ 80%]
+tests/test_session_09_factory.py::test_s9_budget_plan_in_cost_model_and_existing_budgets_preserved PASSED [100%]
+
+============================= 5 passed in 38.46s ==============================

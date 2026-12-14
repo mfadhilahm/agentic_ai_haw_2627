@@ -53,7 +53,7 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
 
 - **Product command and result (`client-03-harborflow@c1dbc52`):**
   - Command: `python -m pytest tests/test_harborflow_s9.py -v`
-  - Result: **`5 passed, 18 subtests passed`** (raw log archived at [`evidence/session-09/product-s9-pytest.log`](session-09/product-s9-pytest.log))
+  - Result: **`5 passed, 18 subtests passed`** (raw log archived at [`evidence/session-09/product-s9-pytest.txt`](session-09/product-s9-pytest.txt))
   - Coverage:
     - `test_01_fixture_provenance_sha256_and_zero_factory_dependency` (`B6`, `HF-AC01`): all 6 customer fixtures match `data/SHA256SUMS.json` byte-for-byte; zero Factory/LLM imports; no stub remaining.
     - `test_02_health_contract_and_csv_orders_import_and_query` (`B1`, `HF-AC02`): `/health` returns `HF-V1`; CSV orders import idempotently and query scoped by `customer_id` sorted by `order_id`.
@@ -62,7 +62,7 @@ All six delivery attempts ran against a live local Ollama `qwen3:4b` model (`pro
     - `test_05_negative_invalid_events_and_cross_customer_isolation` (`A3`, `B5`, `HF-AC06`): `data/invalid_events.jsonl` rejected with expected error codes including cross-customer `unknown_order`, `invalid_timestamp` (`+00:00`), `duplicate_conflict`, and inert untrusted `note` handling.
 - **Factory command and result (`agentic_ai_haw_2627`):**
   - Command: `.venv/Scripts/python.exe -m pytest tests/test_session_09_factory.py -v`
-  - Result: **`5 passed`** (raw log archived at [`evidence/session-09/factory-s9-pytest.log`](session-09/factory-s9-pytest.log); verifies coexistence of all 3 customers, Nordwerk/HansePack isolation on temporary copies, HF-V1 fixture verification, quality gate blocking faulty thresholds/missing rules, and budget plan preservation).
+  - Result: **`5 passed`** (raw log archived at [`evidence/session-09/factory-s9-pytest.txt`](session-09/factory-s9-pytest.txt); verifies coexistence of all 3 customers, Nordwerk/HansePack isolation on temporary copies, HF-V1 fixture verification, quality gate blocking faulty thresholds/missing rules, and budget plan preservation).
 - **Black-box / independent reference evidence:**
   - Started standalone FastAPI service (`uvicorn app:app --host 127.0.0.1 --port 8000`) and executed official course smoke test `HARBORFLOW_URL=http://127.0.0.1:8000 pytest "task sheets/session-09/03_TOOLS/public_blackbox" -q` → **`2 passed in 0.12s`** (verified alongside live `import_data.py`: 30 orders, 32+3 events, 7 `NORD` HF-V1 exceptions; recorded in `WF-HARBORFLOW03-S9-006/review.json`).
 - **Intentionally invalid input / RED state & gate proof:**

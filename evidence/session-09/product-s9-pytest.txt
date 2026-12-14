@@ -1,0 +1,20 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- C:\Hochschule\Module\Semester 5\Agentic AI\agentic_ai_haw_2627\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Hochschule\Module\Semester 5\Agentic AI\client-03-harborflow
+configfile: pytest.ini
+plugins: anyio-4.15.1, langsmith-0.14.7
+collecting ... collected 5 items
+
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_01_fixture_provenance_sha256_and_zero_factory_dependency 
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_01_fixture_provenance_sha256_and_zero_factory_dependency PASSED [ 20%]
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_02_health_contract_and_csv_orders_import_and_query 
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_02_health_contract_and_csv_orders_import_and_query PASSED [ 40%]
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_03_jsonl_events_import_ordering_stale_event_and_planned_fallback 
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_03_jsonl_events_import_ordering_stale_event_and_planned_fallback PASSED [ 60%]
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_04_hf_v1_exceptions_boundaries_and_terminal_statuses 
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_04_hf_v1_exceptions_boundaries_and_terminal_statuses PASSED [ 80%]
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_05_negative_invalid_events_and_cross_customer_isolation 
+tests/test_harborflow_s9.py::TestHarborFlowSession09VerticalSlice::test_05_negative_invalid_events_and_cross_customer_isolation PASSED [100%]
+
+==================== 5 passed, 18 subtests passed in 2.15s ====================
